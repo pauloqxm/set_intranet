@@ -1,0 +1,117 @@
+.aniversariante-search-panel {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.aniversariante-search-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.aniversariante-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #008837;
+  pointer-events: none;
+}
+
+.aniversariante-search-campo {
+  position: relative;
+  width: 100%;
+}
+
+.aniversariante-search-input {
+  width: 100%;
+  /* direita maior para caber o botão de limpar busca */
+  padding: 12px 40px 12px 40px;
+  border: 2px solid #008837;
+  border-radius: 24px;
+  font-size: 0.9375em;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+
+.aniversariante-mes-select {
+  min-width: 180px;
+  padding: 12px 14px;
+  border: 2px solid #008837;
+  border-radius: 24px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 0.9375em;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.aniversariante-limpar-busca {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.aniversariante-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.aniversariante-foto {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.aniversariante-nome {
+  margin: 0 0 6px 0;
+  font-size: 0.95em;
+  color: #008837;
+}
+
+.aniversariante-data {
+  margin: 0;
+  font-size: 0.85em;
+  color: #64748b;
+  font-weight: bold;
+}
+
+/* Aniversariante do dia */
+.aniversariante-card.hoje {
+  border-color: #fed7aa;
+  border-left-color: #ff6600;
+  background-color: #fffbeb;
+}
+
+.aniversariante-card.hoje .aniversariante-nome {
+  color: #ff6600;
+}
+
+.aniversariante-data .selo-hoje {
+  margin-left: 8px;
+  vertical-align: middle;
+}

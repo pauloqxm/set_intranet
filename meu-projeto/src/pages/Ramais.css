@@ -1,0 +1,36 @@
+.ramais-busca {
+  margin-bottom: 20px;
+}
+
+.ramais-busca-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #008837;
+  border-radius: 6px;
+  font-size: 0.9375em;
+  box-sizing: border-box;
+}
+
+.ramal-setor {
+  margin: 0 0 8px 0;
+  font-size: 0.9375em;
+  color: #008837;
+}
+
+.ramal-numero {
+  margin: 0 0 4px 0;
+  font-weight: bold;
+  font-size: 0.875em;
+}
+
+.ramal-equipe {
+  margin: 0 0 4px 0;
+  font-size: 0.8125em;
+  color: #64748b;
+}
+
+.ramal-email {
+  margin: 0;
+  font-size: 0.8125em;
+  color: #2563eb;
+}

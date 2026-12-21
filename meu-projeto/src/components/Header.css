@@ -1,0 +1,372 @@
+/* ============================================================
+   BARRA SUPERIOR (logo e acessibilidade)
+   ============================================================ */
+
+.barra-superior {
+  width: 100%;
+  min-height: 50px;
+  position: relative;
+  background-color: #006629;
+  border-bottom: 3px solid #ff6600;
+  color: #ffffff;
+}
+
+.barra-superior-conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.barra-superior-marca {
+  display: flex;
+  flex-direction: row;
+  cursor: pointer;
+}
+
+.barra-superior-logo {
+  height: 30px;
+}
+
+.barra-superior-titulo {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.barra-superior-acoes {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.acessibilidade-painel {
+  display: flex;
+  align-items: center;
+  background-color: rgba(0,0,0,0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.acessibilidade-botoes {
+  font-size: 0.75em;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accessibility-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.accessibility-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ff6600;
+}
+
+/* ============================================================
+   CABEÇALHO PRINCIPAL (busca e links)
+   ============================================================ */
+
+.cabecalho {
+  width: 100%;
+  background-color: #ffffff;
+  position: relative;
+  z-index: 50;
+  margin-bottom: 20px;
+}
+
+.cabecalho-conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.busca-interna {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+}
+
+.busca-interna-rotulo {
+  color: #008837;
+  font-size: 0.9375em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.busca-interna-form {
+  display: flex;
+  border: 2px solid #008837;
+  overflow: hidden;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.busca-interna-input {
+  padding: 8px 12px;
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.875em;
+  min-width: 0;
+}
+
+.busca-interna-botao {
+  background-color: #008837;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.busca-interna-botao img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* Caixa flutuante abaixo da busca (sugestões ou "nenhum resultado") */
+.busca-sugestoes,
+.busca-sem-resultado {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 5px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  z-index: 1000;
+}
+
+.busca-sugestoes {
+  overflow: hidden;
+}
+
+.busca-sem-resultado {
+  padding: 12px;
+  color: #64748b;
+  font-size: 0.85em;
+}
+
+.busca-sugestao {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  color: #334155;
+  background-color: #ffffff;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.875em;
+  transition: background-color 0.2s ease;
+}
+
+.busca-sugestao:not(:last-child) {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.busca-sugestao:hover {
+  background-color: #f8fafc;
+}
+
+.busca-sugestao-categoria {
+  font-size: 0.7em;
+  background-color: #e8f5e9;
+  color: #15803d;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.busca-sugestao-categoria.institucional {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.busca-sugestao-categoria.sistema-interno {
+  background-color: #fff3e0;
+  color: #c2410c;
+}
+
+.cabecalho-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.75em;
+  line-height: 1.4;
+  font-weight: bold;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+}
+
+.cabecalho-links-divisor {
+  height: 22px;
+  width: 1px;
+  background-color: #cbd5e1;
+}
+
+/* ============================================================
+   MENU INSTITUCIONAL
+   ============================================================ */
+
+.menu-area {
+  width: 100%;
+  background-color: #ffffff;
+  position: relative;
+}
+
+.menu-barra {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5px 20px 10px 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.menu-barra-itens {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.menu-botao {
+  background: none;
+  border: none;
+  color: #00a859;
+  font-weight: 800;
+  font-size: 0.8125em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-botao.ativo {
+  color: #ff6600;
+}
+
+.menu-botao img {
+  width: 18px;
+  height: 18px;
+}
+
+.menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  border-top: 3px solid #ff6600;
+  z-index: 100;
+  padding: 25px 0;
+}
+
+.menu-dropdown-conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+}
+
+.menu-fechar {
+  position: absolute;
+  top: -10px;
+  right: 20px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.menu-carregando {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.75em;
+}
+
+.menu-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.menu-links-divisor {
+  color: #cbd5e1;
+  margin: 0 10px;
+  font-size: 0.9em;
+}
+
+.dropdown-link {
+  color: #475569;
+  text-decoration: none;
+  font-size: 0.8125em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.dropdown-link:hover {
+  background-color: #f1f5f9;
+  color: #ff6600;
+}
+
+/* ============================================================
+   DETALHE DECORATIVO ABAIXO DO MENU
+   ============================================================ */
+
+.cabecalho-detalhe {
+  margin: 0 auto;
+  padding: 0 10px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.cabecalho-detalhe img {
+  width: 100%;
+  height: auto;
+  max-height: 40px;
+  object-fit: cover;
+}

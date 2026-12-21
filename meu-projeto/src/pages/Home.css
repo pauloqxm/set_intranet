@@ -1,0 +1,411 @@
+/* ============================================================
+   ESTRUTURA DA HOME
+   ============================================================ */
+
+.home-main {
+  position: relative;
+  z-index: 1;
+}
+
+.home-topo {
+  width: 100%;
+}
+
+.home-topo-secao {
+  max-width: 1200px;
+  margin: 20px auto 0 auto;
+  padding: 0 20px;
+}
+
+.home-grid-container {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.home-coluna-esquerda {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-bottom: 4px solid #ffb700;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* ============================================================
+   ANIVERSARIANTES DO MÊS
+   ============================================================ */
+
+.home-card-foto {
+  padding: 8px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.home-foto-aniversariante {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.home-card-aniversariantes {
+  padding: 15px;
+  height: 240px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.home-card-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.home-card-titulo {
+  margin: 0;
+  font-size: 0.875em;
+  color: #ff6600;
+  font-weight: bold;
+}
+
+.home-ver-todos {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #008837;
+  font-size: 0.6875em;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.home-lista-aniversariantes {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+  flex: 1;
+}
+
+.birthday-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  border-left: 3px solid #ff3300;
+  box-shadow: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.birthday-item.selecionado {
+  background-color: #fff3e0;
+  border-left: 4px solid #ff6600;
+  box-shadow: 0 2px 4px rgba(255, 102, 0, 0.15);
+}
+
+.birthday-item:hover {
+  background-color: #f1f5f9 !important;
+  transform: translateX(4px);
+}
+
+.birthday-nome {
+  font-size: 0.75em;
+  font-weight: bold;
+  color: #333;
+}
+
+.birthday-item.selecionado .birthday-nome {
+  color: #ff6600;
+}
+
+.birthday-data {
+  background-color: #fff3e0;
+  color: #adab06;
+  font-weight: bold;
+  font-size: 0.6875em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.birthday-item.selecionado .birthday-data {
+  background-color: #ff6600;
+  color: #ffffff;
+}
+
+.birthday-direita {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Aniversariante do dia */
+.birthday-item.hoje {
+  border-left: 4px solid #ffb700;
+  background-color: #fffbeb;
+}
+
+.birthday-item.hoje.selecionado {
+  border-left-color: #ff6600;
+  background-color: #fff3e0;
+}
+
+/* ============================================================
+   CARROSSEL DE BANNERS
+   ============================================================ */
+
+.slider-container {
+  background-color: #ffffff;
+  border-bottom: 4px solid #ffb700;
+  border-radius: 25px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 480px;
+  position: relative;
+}
+
+.slider-imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-radius: 20px;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.slider-imagem.fade {
+  opacity: 0;
+}
+
+
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(0, 0, 0, 0.4);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: background-color 0.2s ease;
+  z-index: 10;
+}
+
+.slider-btn:hover {
+  background-color: rgba(255, 102, 0, 0.8);
+}
+
+.slider-btn-anterior {
+  left: 15px;
+}
+
+.slider-btn-proximo {
+  right: 15px;
+}
+
+@media (max-width: 992px) {
+  .home-grid-container {
+    grid-template-columns: 1fr;
+  }
+
+  .slider-container {
+    height: 300px;
+  }
+
+  .slider-container img {
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 480px) {
+  .slider-container {
+    height: 220px;
+  }
+}
+
+/* ============================================================
+   SISTEMAS DE USO DIÁRIO
+   ============================================================ */
+
+.home-sistemas {
+  width: 100%;
+  background-color: #ececec;
+  padding: 0px 15px 40px 15px;
+  margin-top: 30px;
+  border-bottom: 4px solid #008837;
+  position: relative;
+  z-index: 1;
+}
+
+.home-sistemas-secao {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  border-top: 1px solid #8f8f8f;
+}
+
+.home-sistemas-titulo {
+  font-size: 0.875em;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  color: #000;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.sistemas-diarios-lista {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sistemas-diarios-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sistema-diario-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  width: 100%;
+  color: inherit;
+}
+
+.sistema-diario-card {
+  width: 100%;
+  height: 85px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  transition: background-color 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.sistema-diario-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  margin-bottom: 6px;
+  transition: filter 0.25s ease;
+}
+
+.sistema-diario-title {
+  font-size: 0.6875em;
+  font-weight: bold;
+  text-align: center;
+  white-space: pre-line;
+  color: #008837;
+  transition: color 0.25s ease;
+}
+
+.sistema-diario-link:hover .sistema-diario-card {
+  background-color: #008837;
+  border-color: #008837;
+}
+
+.sistema-diario-link:hover .sistema-diario-icon {
+  filter: brightness(0) invert(1);
+}
+
+.sistema-diario-link:hover .sistema-diario-title {
+  color: #ffffff;
+}
+
+/* Sem o contorno preto padrão do navegador; quem navega pelo teclado (Tab)
+   vê um destaque verde no card focado. */
+.sistema-diario-link:focus {
+  outline: none;
+}
+
+.sistema-diario-link:focus-visible .sistema-diario-card {
+  border-color: #008837;
+  box-shadow: 0 0 0 2px rgba(0, 136, 55, 0.35);
+}
+
+/* ============================================================
+   PAINEL PADRÃO (sem banners cadastrados na planilha)
+   ============================================================ */
+
+.banner-padrao {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #006629 0%, #008837 60%, #00a859 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.banner-padrao-logo {
+  width: 120px;
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+.banner-padrao-titulo {
+  margin: 0;
+  font-size: 1.75em;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.banner-padrao-linha {
+  width: 80px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: #ff6600;
+}
+
+@media (max-width: 480px) {
+  .banner-padrao-logo {
+    width: 70px;
+  }
+
+  .banner-padrao-titulo {
+    font-size: 1.1em;
+  }
+}

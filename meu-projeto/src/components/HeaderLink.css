@@ -1,0 +1,22 @@
+.header-link-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #008837;
+  transition: color 0.2s ease-in-out;
+  outline: none;
+  cursor: pointer;
+}
+
+.header-link-item:hover,
+.header-link-item:focus,
+.header-link-item:active {
+  color: #ff6600;
+}
+
+.header-link-icone {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}

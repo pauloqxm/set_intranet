@@ -1,0 +1,247 @@
+.documento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .documento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .documento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.documento-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.documento-card:hover,
+.documento-card:focus {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0,0,0,0.16);
+}
+
+.documento-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+
+.documento-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.documento-card:hover .documento-card-image {
+  transform: scale(1.08);
+}
+
+.documento-badge-tipo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: #006629;
+  color: #ffffff;
+  font-size: 0.6875em;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+.documento-badge-formato {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: rgba(255,255,255,0.95);
+  color: #1e293b;
+  font-size: 0.6875em;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  padding: 5px 10px;
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+.documento-search-panel {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.documento-search-input-wrapper {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 240px;
+}
+
+.documento-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #008837;
+  font-size: 1em;
+  pointer-events: none;
+}
+
+.documento-search-input {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  border: 2px solid #008837;
+  border-radius: 24px;
+  font-size: 0.9375em;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+
+.documento-filtros-tipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.documento-filtro-btn {
+  background-color: #ffffff;
+  color: #006629;
+  border: 1.5px solid #006629;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.75em;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.documento-filtro-btn:hover {
+  background-color: #e8f5e9;
+}
+
+.documento-filtro-btn.active {
+  background-color: #006629;
+  color: #ffffff;
+  border-color: #006629;
+}
+
+.documento-resultados-contador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #008837;
+  font-weight: bold;
+  font-size: 0.8125em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.documento-card-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5em;
+  color: #a7d7b8;
+  background-color: #f1f5f9;
+}
+
+.documento-card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 16px 18px 18px;
+}
+
+.documento-card-title {
+  margin: 0 0 16px 0;
+  min-height: 2.8em;
+  line-height: 1.4;
+  font-size: 1.0625em;
+  line-height: 1.4;
+  color: #006629;
+  transition: color 0.2s ease-in-out;
+}
+
+.documento-card:hover .documento-card-title,
+.documento-card:focus .documento-card-title {
+  color: #ff6600;
+}
+
+.documento-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+
+.documento-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.8125em;
+  color: #64748b;
+}
+
+.documento-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.documento-card-open {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125em;
+  font-weight: bold;
+  color: #ff6600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  transition: gap 0.2s ease, color 0.2s ease-in-out;
+  white-space: nowrap;
+}
+
+.documento-card:hover .documento-card-open,
+.documento-card:focus .documento-card-open {
+  gap: 8px;
+  color: #cc5200;
+}
