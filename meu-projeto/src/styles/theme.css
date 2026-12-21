@@ -6,10 +6,12 @@
 
 :root {
   --green: #39b54a;
-  --green-dark: #2f9a3d;
+  --green-text: #1E7E34;
+  --green-dark: #1E7E34;
   --green-soft: #e8f7ea;
   --orange: #f15a24;
-  --orange-dark: #d94c16;
+  --orange-text: #C2410C;
+  --orange-dark: #C2410C;
   --orange-soft: #fff0ea;
   --blue: #0071bc;
   --blue-soft: #e6f3fb;
@@ -36,6 +38,7 @@ html { color-scheme: light; }
 
 body {
   margin: 0;
+  overflow-x: clip;
   color: var(--ink);
   font-family: var(--font);
   font-size: 0.95rem;
@@ -53,7 +56,7 @@ button, input, select, textarea { font-family: inherit; }
 
 h1, h2, h3, h4, p { margin: 0; }
 
-:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 ::selection { background: var(--green-soft); color: var(--ink); }
 
@@ -112,6 +115,7 @@ h1, h2, h3, h4, p { margin: 0; }
 
 .page-banner .eyebrow { color: rgba(255, 255, 255, 0.78); }
 
+.page-banner h1,
 .page-banner h2 {
   margin-top: 4px;
   font-size: clamp(1.45rem, 2.4vw, 1.9rem);
@@ -175,9 +179,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .btn-small { font-size: 0.78rem; padding: 7px 11px; }
 
 .btn-run {
-  background: var(--green);
+  background: var(--green-text);
   color: var(--white);
-  box-shadow: 0 8px 18px rgba(57, 181, 74, 0.28);
+  box-shadow: 0 8px 18px rgba(30, 126, 52, 0.28);
 }
 
 .btn-run:hover { background: var(--green-dark); transform: translateY(-1px); }
@@ -216,6 +220,8 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 
 .linkish:hover { color: var(--orange); }
+
+a.linkish { text-decoration: none; }
 
 /* ============================================================
    CAMPOS
@@ -299,8 +305,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .chip:hover { border-color: var(--green); color: var(--green-dark); }
 
 .chip.is-on {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--green-text);
+  border-color: var(--green-text);
   color: var(--white);
 }
 

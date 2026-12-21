@@ -65,24 +65,55 @@ function guardarNoCache(url: string, item: ItemCache): void {
   }
 }
 
+function pareceSvg(url: string, conteudo: Buffer): boolean {
+  if (/\.svg(\?|$)/i.test(url)) return true;
+  const inicio = conteudo.subarray(0, 256).toString('utf8').trimStart();
+  return inicio.startsWith('<?xml') || inicio.startsWith('<svg');
+}
+
+function tipoImagemAceito(contentType: string, url: string, conteudo: Buffer): boolean {
+  const tipo = contentType.split(';')[0].trim().toLowerCase();
+
+  if (tipo.startsWith('image/')) return true;
+  if (tipo.includes('svg')) return true;
+  if (pareceSvg(url, conteudo) && (
+    tipo === 'text/xml'
+    || tipo === 'application/xml'
+    || tipo === 'application/octet-stream'
+    || tipo === 'text/plain'
+    || tipo === ''
+  )) {
+    return true;
+  }
+
+  return false;
+}
+
+function contentTypeDeImagem(contentType: string, url: string, conteudo: Buffer): string {
+  const tipo = contentType.split(';')[0].trim().toLowerCase();
+
+  if (tipo.startsWith('image/')) return contentType;
+  if (tipo.includes('svg') || pareceSvg(url, conteudo)) return 'image/svg+xml';
+  return contentType || 'application/octet-stream';
+}
+
 async function baixarImagem(url: string): Promise<Imagem> {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(TIMEOUT_DOWNLOAD_MS),
   });
 
   const contentType = response.headers.get('content-type') || '';
+  const conteudo = Buffer.from(await response.arrayBuffer());
 
-  if (!response.ok || !contentType.startsWith('image/')) {
+  if (!response.ok || !tipoImagemAceito(contentType, url, conteudo)) {
     throw new Error(`Imagem indisponível (status ${response.status}, tipo "${contentType}").`);
   }
-
-  const conteudo = Buffer.from(await response.arrayBuffer());
 
   if (conteudo.length > TAMANHO_MAXIMO_BYTES) {
     throw new Error(`Imagem maior que o limite (${Math.round(conteudo.length / 1024)} KB).`);
   }
 
-  return { conteudo, contentType };
+  return { conteudo, contentType: contentTypeDeImagem(contentType, url, conteudo) };
 }
 
 /**

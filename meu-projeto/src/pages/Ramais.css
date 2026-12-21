@@ -37,3 +37,23 @@
 }
 
 .ramal-email:hover { text-decoration: underline; }
+
+.ramal-geral {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ramal-nomes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.ramal-copiar {
+  margin-top: 12px;
+}

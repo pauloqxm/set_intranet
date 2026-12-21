@@ -63,7 +63,7 @@
 .selo-hoje {
   display: inline-flex;
   align-items: center;
-  background: var(--orange);
+  background: var(--orange-text);
   color: var(--white);
   font-size: 0.66rem;
   font-weight: 800;

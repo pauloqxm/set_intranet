@@ -1,4 +1,5 @@
 import type { Aniversariante } from '../types';
+import { partesDataNoFuso } from './fuso';
 
 /**
  * Converte o dia/mês vindo da planilha em número.
@@ -16,10 +17,10 @@ export function fazAniversarioNoDia(person: Aniversariante, dia: number, mes: nu
   return paraNumero(person.month) === mes && paraNumero(person.day) === dia;
 }
 
-/** Dia e mês atuais (mês de 1 a 12). */
+/** Dia e mês atuais no fuso America/Fortaleza (mês de 1 a 12). */
 export function diaEMesAtuais(): { dia: number; mes: number } {
-  const agora = new Date();
-  return { dia: agora.getDate(), mes: agora.getMonth() + 1 };
+  const { dia, mes } = partesDataNoFuso();
+  return { dia, mes };
 }
 
 /** Ordena por mês e, dentro do mês, por dia. */

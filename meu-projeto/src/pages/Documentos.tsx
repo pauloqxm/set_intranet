@@ -1,28 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDadosApi } from '../hooks/useDadosApi';
 import { CabecalhoPagina } from '../components/CabecalhoPagina';
 import { MensagemErro } from '../components/MensagemErro';
 import { MensagemEstado } from '../components/MensagemEstado';
 import { contemTermo } from '../utils/texto';
+import { contarItens, FILTROS_DOCUMENTO, tipoDocumentoPadrao, tituloExibicao } from '../utils/formato';
 import type { Documento } from '../types';
 import '../styles/shared.css';
 import './Documentos.css';
-
-const IMAGENS_POR_TIPO: Record<string, string> = {
-  'GESTÃO POR PROCESSOS': '/imagens/Icones/icone_livro.jpg',
-  'INFORMATIVO': '/imagens/Icones/icone_publicacao.jpg',
-  'PUBLICAÇÕES': '/imagens/Icones/icone_informativo.jpg',
-};
-
-// Usada quando o tipo cadastrado na planilha não possui imagem própria.
-const IMAGEM_PADRAO_DOCUMENTO = '/imagens/Icones/icone_publicacao.jpg';
 
 type DocumentosProps = {
   onBack: () => void;
 };
 
+function classeCapa(tipo: string): string {
+  const padrao = tipoDocumentoPadrao(tipo);
+
+  if (padrao === 'Gestão por processos') return 'documento-capa-processos';
+  if (padrao === 'Informativos') return 'documento-capa-informativos';
+  if (padrao === 'Publicações') return 'documento-capa-publicacoes';
+  return 'documento-capa-outros';
+}
+
 export function Documentos({ onBack }: DocumentosProps) {
-  const [documentoSearch, setDocumentoSearch] = useState('');
+  const [params] = useSearchParams();
+  const [documentoSearch, setDocumentoSearch] = useState(params.get('q') || '');
   const [documentoTipoFiltro, setDocumentoTipoFiltro] = useState<string>('TODOS');
 
   const {
@@ -32,22 +35,23 @@ export function Documentos({ onBack }: DocumentosProps) {
     recarregar: recarregarDocumentos
   } = useDadosApi<Documento>('documentos');
 
-  const tiposDocumentosDisponiveis = Array.from(
-    new Set(documentosData.map((documento) => documento.tipo).filter(Boolean))
-  ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  useEffect(() => {
+    setDocumentoSearch(params.get('q') || '');
+  }, [params]);
 
-  const filteredDocumentos = documentosData.filter(documento => {
+  const filteredDocumentos = documentosData.filter((documento) => {
+    const tipo = tipoDocumentoPadrao(documento.tipo);
     const correspondeTermo = contemTermo(
       documentoSearch,
       documento.titulo,
       documento.orgao,
       documento.tipo,
+      tipo,
       documento.dataPublicacao,
       documento.arquivo
     );
 
-    const correspondeTipo =
-      documentoTipoFiltro === 'TODOS' || documento.tipo === documentoTipoFiltro;
+    const correspondeTipo = documentoTipoFiltro === 'TODOS' || tipo === documentoTipoFiltro;
 
     return correspondeTermo && correspondeTipo;
   });
@@ -82,7 +86,7 @@ export function Documentos({ onBack }: DocumentosProps) {
             Todos
           </button>
 
-          {tiposDocumentosDisponiveis.map((tipo) => (
+          {FILTROS_DOCUMENTO.map((tipo) => (
             <button
               key={tipo}
               type="button"
@@ -96,91 +100,68 @@ export function Documentos({ onBack }: DocumentosProps) {
         </div>
       </div>
 
-      <p className="eyebrow pagina-contador">
-        {filteredDocumentos.length} documento(s) encontrado(s)
-      </p>
-
       {documentosLoading ? (
-
         <MensagemEstado mensagem="Carregando documentos..." />
-
       ) : documentosError ? (
-
         <MensagemErro
           mensagem="Não foi possível carregar os documentos."
           onTentarNovamente={recarregarDocumentos}
         />
-
       ) : filteredDocumentos.length === 0 ? (
-
-        <MensagemEstado mensagem="Nenhum documento encontrado." />
-
+        <>
+          <p className="eyebrow pagina-contador">{contarItens(0, 'documento', 'documentos')}</p>
+          <MensagemEstado mensagem="Nenhum documento encontrado." />
+        </>
       ) : (
+        <>
+          <p className="eyebrow pagina-contador">
+            {contarItens(filteredDocumentos.length, 'documento', 'documentos')}
+          </p>
 
-        <div className="documento-grid">
+          <div className="documento-grid">
+            {filteredDocumentos.map((documento) => {
+              const tipo = tipoDocumentoPadrao(documento.tipo);
+              const formato = documento.arquivo?.split('.').pop()?.toUpperCase() || 'PDF';
+              const titulo = tituloExibicao(documento.titulo);
 
-          {filteredDocumentos.map((documento) => {
-
-            const imagemDocumento =
-              IMAGENS_POR_TIPO[documento.tipo.toUpperCase().trim()] || IMAGEM_PADRAO_DOCUMENTO;
-
-            const formato =
-              documento.arquivo?.split('.').pop()?.toUpperCase() || 'PDF';
-
-            return (
-              <a
-                key={documento.id}
-                href={documento.arquivo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="documento-card"
-              >
-
-                {/* IMAGEM */}
-                <div className="documento-card-image-wrapper">
-                  <img
-                    src={imagemDocumento}
-                    alt={`Imagem representativa de ${documento.tipo}`}
-                    className="documento-card-image"
-                  />
-
-                  <span className="badge documento-badge-formato">
-                    {formato}
-                  </span>
-                </div>
-
-                <div className="documento-card-body">
-                  {documento.tipo && (
-                    <span className="badge badge-ok documento-badge-tipo">
-                      {documento.tipo}
-                    </span>
-                  )}
-
-                  <h3 className="documento-card-title">
-                    {documento.titulo}
-                  </h3>
-
-                  <div className="documento-card-footer">
-                    <div className="documento-card-meta">
-                      {documento.orgao && <span>{documento.orgao}</span>}
-                      {documento.dataPublicacao && <span>{documento.dataPublicacao}</span>}
-                    </div>
-
-                    <span className="documento-card-open">
-                      Abrir ↗
-                    </span>
+              return (
+                <a
+                  key={documento.id}
+                  href={documento.arquivo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="documento-card"
+                >
+                  <div className={`documento-capa ${classeCapa(documento.tipo)}`}>
+                    <span className="badge documento-badge-formato">{formato}</span>
+                    <p className="documento-capa-categoria">{tipo}</p>
+                    <p className="documento-capa-titulo">{titulo}</p>
                   </div>
 
-                </div>
+                  <div className="documento-card-body">
+                    {tipo && (
+                      <span className="badge badge-ok documento-badge-tipo">
+                        {tipo}
+                      </span>
+                    )}
 
-              </a>
-            );
-          })}
+                    <h3 className="documento-card-title">{titulo}</h3>
 
-        </div>
+                    <div className="documento-card-footer">
+                      <div className="documento-card-meta">
+                        {documento.orgao && <span>{documento.orgao}</span>}
+                        {documento.dataPublicacao && <span>{documento.dataPublicacao}</span>}
+                      </div>
 
+                      <span className="documento-card-open">Abrir</span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </>
       )}
-
     </main>
   );
 }

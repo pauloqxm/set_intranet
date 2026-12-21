@@ -37,9 +37,11 @@ export type LinkInstitucional = {
 
 export type LinkBusca = {
   text: string;
+  detalhe?: string;
   href?: string;
   categoria: string;
-  page?: 'ramais' | 'documentos';
+  page?: Page;
+  query?: string;
 };
 
 export type Page = 'home' | 'ramais' | 'documentos' | 'aniversariantes';
@@ -51,4 +53,27 @@ export type Banner = {
   // Datas no formato AAAA-MM-DD, ou null quando não definidas.
   inicio: string | null;
   fim: string | null;
+  ativo: boolean;
+};
+
+export type AvisoSet = {
+  id: number;
+  titulo: string;
+  texto: string;
+  data: string;
+  link: string;
+  inicio: string | null;
+  fim: string | null;
+  ativo: boolean;
+  fixar: boolean;
+};
+
+export type Noticia = {
+  id: number;
+  titulo: string;
+  resumo: string;
+  url: string;
+  data: string;
+  dataFormatada: string;
+  imagem: string | null;
 };

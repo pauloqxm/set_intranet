@@ -8,7 +8,17 @@ import { Home } from './pages/Home';
 import { Ramais } from './pages/Ramais';
 import { Aniversariantes } from './pages/Aniversariantes';
 import { Documentos } from './pages/Documentos';
-import type { Aniversariante, Banner, LinkInstitucional, Page, SistemaDiario } from './types';
+import type {
+  Aniversariante,
+  AvisoSet,
+  Banner,
+  Documento,
+  LinkInstitucional,
+  Noticia,
+  Page,
+  Ramal,
+  SistemaDiario
+} from './types';
 
 const CHAVE_ESCALA_FONTE = 'intranet-set:escala-fonte';
 const ESCALA_FONTE_MINIMA = 0.85;
@@ -29,7 +39,6 @@ function lerEscalaFonteSalva(): number {
 }
 
 export default function App() {
-
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -61,9 +70,30 @@ export default function App() {
     recarregar: recarregarInstitucional
   } = useDadosApi<LinkInstitucional>('institucional');
 
+  const {
+    data: noticiasData,
+    loading: noticiasLoading,
+    error: noticiasError,
+    recarregar: recarregarNoticias
+  } = useDadosApi<Noticia>('noticias');
+
+  const {
+    data: ramaisData
+  } = useDadosApi<Ramal>('ramais');
+
+  const {
+    data: documentosData
+  } = useDadosApi<Documento>('documentos');
+
+  const {
+    data: avisosData,
+    loading: avisosLoading,
+    error: avisosError,
+    recarregar: recarregarAvisos
+  } = useDadosApi<AvisoSet>('avisos');
+
   const [fontSizeScale, setFontSizeScale] = useState<number>(lerEscalaFonteSalva);
 
-  // Arredonda para evitar acúmulo de erro (ex.: 0.9500000001).
   const ajustarFonte = (valor: number) =>
     Math.round(Math.min(ESCALA_FONTE_MAXIMA, Math.max(ESCALA_FONTE_MINIMA, valor)) * 100) / 100;
 
@@ -71,7 +101,6 @@ export default function App() {
   const handleDecreaseFont = () => setFontSizeScale(prev => ajustarFonte(prev - 0.1));
   const handleIncreaseFont = () => setFontSizeScale(prev => ajustarFonte(prev + 0.1));
 
-  // Aplicado no <html> porque o CSS usa rem; mantém o tamanho ao recarregar a página.
   useEffect(() => {
     document.documentElement.style.fontSize = `${16 * fontSizeScale}px`;
 
@@ -82,24 +111,25 @@ export default function App() {
     }
   }, [fontSizeScale]);
 
-  // Ao trocar de página, volta ao topo (como numa navegação comum).
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const irParaHome = () => navegarPara('home');
-
   return (
     <div className="app">
-
       <Header
-        onNavigate={navegarPara}
         paginaAtual={pathname}
         sistemasDiariosData={sistemasDiariosData}
+        sistemasDiariosLoading={sistemasDiariosLoading}
+        sistemasDiariosError={sistemasDiariosError}
+        onRecarregarSistemasDiarios={recarregarSistemasDiarios}
         institucionalData={institucionalData}
         institucionalLoading={institucionalLoading}
         institucionalError={institucionalError}
         onRecarregarInstitucional={recarregarInstitucional}
+        ramaisData={ramaisData}
+        documentosData={documentosData}
+        aniversariantesData={aniversariantesData}
         onResetFont={handleResetFont}
         onDecreaseFont={handleDecreaseFont}
         onIncreaseFont={handleIncreaseFont}
@@ -120,12 +150,19 @@ export default function App() {
               sistemasDiariosLoading={sistemasDiariosLoading}
               sistemasDiariosError={sistemasDiariosError}
               onRecarregarSistemasDiarios={recarregarSistemasDiarios}
-              onNavigate={navegarPara}
+              noticiasData={noticiasData}
+              noticiasLoading={noticiasLoading}
+              noticiasError={noticiasError}
+              onRecarregarNoticias={recarregarNoticias}
+              avisosData={avisosData}
+              avisosLoading={avisosLoading}
+              avisosError={avisosError}
+              onRecarregarAvisos={recarregarAvisos}
             />
           }
         />
 
-        <Route path={ROTAS.ramais} element={<Ramais onBack={irParaHome} />} />
+        <Route path={ROTAS.ramais} element={<Ramais onBack={navegarPara.bind(null, 'home')} />} />
 
         <Route
           path={ROTAS.aniversariantes}
@@ -135,14 +172,13 @@ export default function App() {
               aniversariantesLoading={aniversariantesLoading}
               aniversariantesError={aniversariantesError}
               onRecarregarAniversariantes={recarregarAniversariantes}
-              onBack={irParaHome}
+              onBack={navegarPara.bind(null, 'home')}
             />
           }
         />
 
-        <Route path={ROTAS.documentos} element={<Documentos onBack={irParaHome} />} />
+        <Route path={ROTAS.documentos} element={<Documentos onBack={navegarPara.bind(null, 'home')} />} />
 
-        {/* Endereço desconhecido: volta para a Home */}
         <Route path="*" element={<Navigate to={ROTAS.home} replace />} />
       </Routes>
 

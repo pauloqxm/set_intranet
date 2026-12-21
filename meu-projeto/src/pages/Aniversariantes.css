@@ -25,11 +25,106 @@
   color: var(--orange);
 }
 
-.aniversariante-mes-select {
-  width: auto;
-  min-width: 190px;
-  cursor: pointer;
+/* Grade com os 12 meses */
+.meses-grade {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
 }
+
+.mes-bloco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.mes-bloco:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.mes-bloco:focus-visible {
+  outline: 3px solid var(--blue-soft);
+  outline-offset: 2px;
+}
+
+.mes-bloco-nome {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.mes-bloco-total {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.mes-bloco-selo {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mes-bloco.is-atual { border-color: var(--orange); }
+
+.mes-bloco.is-vazio .mes-bloco-total { color: var(--line); }
+
+.mes-bloco.is-on {
+  background: var(--green-text);
+  border-color: var(--green-text);
+  box-shadow: 0 8px 18px rgba(30, 126, 52, 0.28);
+}
+
+.mes-bloco.is-on .mes-bloco-nome,
+.mes-bloco.is-on .mes-bloco-total { color: var(--white); }
+
+/* Um bloco por mês na lista */
+.mes-secao {
+  margin-top: 16px;
+  padding: 18px 20px 20px;
+}
+
+.mes-secao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mes-secao-titulo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.mes-secao .cards-grid { margin-top: 14px; }
 
 .aniversariante-card {
   display: flex;
@@ -38,10 +133,11 @@
 }
 
 .aniversariante-foto {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   object-fit: cover;
+  object-position: center 18%;
   border-radius: 50%;
   border: 3px solid var(--green-soft);
 }
@@ -75,6 +171,11 @@
 
 .aniversariante-card.hoje .aniversariante-data { color: var(--orange); }
 
-@media (max-width: 560px) {
-  .aniversariante-mes-select { width: 100%; }
+@media (max-width: 980px) {
+  .meses-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  .meses-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mes-secao { padding: 14px; }
 }

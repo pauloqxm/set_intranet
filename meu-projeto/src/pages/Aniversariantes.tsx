@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BANNER_ESQUERDA_SUPERIOR } from '../constants';
 import { CabecalhoPagina } from '../components/CabecalhoPagina';
 import { MensagemErro } from '../components/MensagemErro';
@@ -46,22 +47,39 @@ export function Aniversariantes({
   onRecarregarAniversariantes,
   onBack
 }: AniversariantesProps) {
-  const [aniversarianteSearch, setAniversarianteSearch] = useState('');
-  const [aniversarianteMesFiltro, setAniversarianteMesFiltro] = useState('TODOS');
-
   const { dia: diaAtual, mes: mesAtual } = diaEMesAtuais();
+  const [params] = useSearchParams();
+  const termoInicial = params.get('q') || '';
 
-  const filteredAniversariantes = aniversariantesData
-    .filter((person) => {
-      const correspondeNome = contemTermo(aniversarianteSearch, person.name);
+  const [aniversarianteSearch, setAniversarianteSearch] = useState(termoInicial);
+  const [aniversarianteMesFiltro, setAniversarianteMesFiltro] = useState(
+    termoInicial ? 'TODOS' : String(mesAtual)
+  );
 
-      const correspondeMes =
-        aniversarianteMesFiltro === 'TODOS' ||
-        fazAniversarioNoMes(person, Number(aniversarianteMesFiltro));
+  useEffect(() => {
+    const termo = params.get('q') || '';
+    setAniversarianteSearch(termo);
+    if (termo) {
+      setAniversarianteMesFiltro('TODOS');
+    }
+  }, [params]);
 
-      return correspondeNome && correspondeMes;
-    })
-    .sort(compararPorData);
+  const correspondemABusca = aniversariantesData.filter((person) =>
+    contemTermo(aniversarianteSearch, person.name)
+  );
+
+  const totalPorMes = (mes: string) =>
+    correspondemABusca.filter((person) => fazAniversarioNoMes(person, Number(mes))).length;
+
+  const blocosDeMeses = MESES_DO_ANO
+    .filter((mes) => aniversarianteMesFiltro === 'TODOS' || mes.valor === aniversarianteMesFiltro)
+    .map((mes) => ({
+      ...mes,
+      pessoas: correspondemABusca
+        .filter((person) => fazAniversarioNoMes(person, Number(mes.valor)))
+        .sort(compararPorData)
+    }))
+    .filter((mes) => mes.pessoas.length > 0);
 
   return (
     <main className="wrap">
@@ -94,21 +112,44 @@ export function Aniversariantes({
           )}
         </label>
 
-        <select
-          value={aniversarianteMesFiltro}
-          onChange={(e) => setAniversarianteMesFiltro(e.target.value)}
-          aria-label="Filtrar por mês"
-          className="campo aniversariante-mes-select"
+        <button
+          type="button"
+          className={aniversarianteMesFiltro === 'TODOS' ? 'chip is-on' : 'chip'}
+          aria-pressed={aniversarianteMesFiltro === 'TODOS'}
+          onClick={() => setAniversarianteMesFiltro('TODOS')}
         >
-          <option value="TODOS">Todos os meses</option>
+          Todos os meses ({correspondemABusca.length})
+        </button>
 
-          {MESES_DO_ANO.map((mes) => (
-            <option key={mes.valor} value={mes.valor}>
-              {mes.nome}
-            </option>
-          ))}
-        </select>
+        <div className="meses-grade" role="group" aria-label="Filtrar por mês">
+          {MESES_DO_ANO.map((mes) => {
+            const total = totalPorMes(mes.valor);
+            const selecionado = aniversarianteMesFiltro === mes.valor;
+            const classes = [
+              'mes-bloco',
+              selecionado && 'is-on',
+              Number(mes.valor) === mesAtual && 'is-atual',
+              total === 0 && 'is-vazio'
+            ].filter(Boolean).join(' ');
 
+            return (
+              <button
+                key={mes.valor}
+                type="button"
+                className={classes}
+                aria-pressed={selecionado}
+                aria-label={`${mes.nome}: ${total} aniversariante${total === 1 ? '' : 's'}`}
+                onClick={() => setAniversarianteMesFiltro(mes.valor)}
+              >
+                <span className="mes-bloco-nome">{mes.nome.slice(0, 3)}</span>
+                <span className="mes-bloco-total">{total}</span>
+                {Number(mes.valor) === mesAtual && (
+                  <span className="mes-bloco-selo">Mês atual</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {aniversariantesLoading ? (
@@ -118,48 +159,59 @@ export function Aniversariantes({
           mensagem="Não foi possível carregar os aniversariantes."
           onTentarNovamente={onRecarregarAniversariantes}
         />
-      ) : filteredAniversariantes.length === 0 ? (
+      ) : blocosDeMeses.length === 0 ? (
         <MensagemEstado mensagem="Nenhum aniversariante encontrado." />
       ) : (
-        <div className="cards-grid">
-          {filteredAniversariantes.map((person) => {
-            const isHoje = fazAniversarioNoDia(person, diaAtual, mesAtual);
+        blocosDeMeses.map((mes) => (
+          <section key={mes.valor} className="panel mes-secao">
+            <header className="mes-secao-cabecalho">
+              <h2 className="mes-secao-titulo">{mes.nome}</h2>
+              <span className="badge badge-ok">
+                {mes.pessoas.length} aniversariante{mes.pessoas.length === 1 ? '' : 's'}
+              </span>
+            </header>
 
-            return (
-              <div
-                key={person.id}
-                className={isHoje ? 'ramal-card aniversariante-card hoje' : 'ramal-card aniversariante-card'}
-              >
-                <img
-                  src={
-                    person.image?.trim()
-                      ? urlDeImagem(person.image)
-                      : BANNER_ESQUERDA_SUPERIOR
-                  }
-                  alt={`Foto de ${person.name}`}
-                  onError={(e) => {
-                    e.currentTarget.src = BANNER_ESQUERDA_SUPERIOR;
-                  }}
-                  className="aniversariante-foto"
-                />
+            <div className="cards-grid">
+              {mes.pessoas.map((person) => {
+                const isHoje = fazAniversarioNoDia(person, diaAtual, mesAtual);
 
-                <div>
-                  <h3 className="aniversariante-nome">
-                    {person.name}
-                  </h3>
+                return (
+                  <div
+                    key={person.id}
+                    className={isHoje ? 'ramal-card aniversariante-card hoje' : 'ramal-card aniversariante-card'}
+                  >
+                    <img
+                      src={
+                        person.image?.trim()
+                          ? urlDeImagem(person.image)
+                          : BANNER_ESQUERDA_SUPERIOR
+                      }
+                      alt={`Foto de ${person.name}`}
+                      onError={(e) => {
+                        e.currentTarget.src = BANNER_ESQUERDA_SUPERIOR;
+                      }}
+                      className="aniversariante-foto"
+                    />
 
-                  <p className="aniversariante-data">
-                    {formatarDiaMes(person)}
+                    <div>
+                      <h3 className="aniversariante-nome">
+                        {person.name}
+                      </h3>
 
-                    {isHoje && (
-                      <span className="selo-hoje">Hoje</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                      <p className="aniversariante-data">
+                        {formatarDiaMes(person)}
+
+                        {isHoje && (
+                          <span className="selo-hoje">Hoje</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))
       )}
     </main>
   );

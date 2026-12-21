@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BANNER_ESQUERDA_SUPERIOR } from '../constants';
+import { Link } from 'react-router-dom';
+import { BANNER_ESQUERDA_SUPERIOR, ROTAS } from '../constants';
+import { ATALHOS_EXTRAS } from '../config/acessoRapido';
 import { MensagemErro } from '../components/MensagemErro';
 import { MensagemEstado } from '../components/MensagemEstado';
 import {
@@ -10,26 +12,37 @@ import {
   formatarDiaMes
 } from '../utils/aniversario';
 import { bannerEstaAtivo, dataDeHojeISO } from '../utils/banners';
+import { avisoEstaAtivo, ordenarAvisos } from '../utils/avisos';
 import { urlDeImagem } from '../utils/imagens';
-import { BannerPadrao } from '../components/BannerPadrao';
-import type { Aniversariante, Banner, Page, SistemaDiario } from '../types';
+import {
+  ICONE_PADRAO,
+  iconeAcessoRapido,
+  iconeAcessoRapidoAlternativo
+} from '../utils/iconesAcessoRapido';
+import { tituloExibicao } from '../utils/formato';
+import { partesDataNoFuso } from '../utils/fuso';
+import type { Aniversariante, AvisoSet, Banner, Noticia, SistemaDiario } from '../types';
 import '../styles/shared.css';
 import './Home.css';
 
 function saudacao(): string {
-  const hora = new Date().getHours();
+  const { hora } = partesDataNoFuso();
   if (hora < 12) return 'Bom dia';
   if (hora < 18) return 'Boa tarde';
   return 'Boa noite';
 }
 
-/** Ex.: "segunda-feira, 21 de dezembro". */
 function dataPorExtenso(): string {
   return new Date().toLocaleDateString('pt-BR', {
+    timeZone: 'America/Fortaleza',
     weekday: 'long',
     day: 'numeric',
     month: 'long'
   });
+}
+
+function prefereMenosMovimento(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
 type HomeProps = {
@@ -43,7 +56,14 @@ type HomeProps = {
   sistemasDiariosLoading: boolean;
   sistemasDiariosError: boolean;
   onRecarregarSistemasDiarios: () => void;
-  onNavigate: (page: Page) => void;
+  noticiasData: Noticia[];
+  noticiasLoading: boolean;
+  noticiasError: boolean;
+  onRecarregarNoticias: () => void;
+  avisosData: AvisoSet[];
+  avisosLoading: boolean;
+  avisosError: boolean;
+  onRecarregarAvisos: () => void;
 };
 
 export function Home({
@@ -57,34 +77,60 @@ export function Home({
   sistemasDiariosLoading,
   sistemasDiariosError,
   onRecarregarSistemasDiarios,
-  onNavigate
+  noticiasData,
+  noticiasLoading,
+  noticiasError,
+  onRecarregarNoticias,
+  avisosData,
+  avisosLoading,
+  avisosError,
+  onRecarregarAvisos
 }: HomeProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isFade, setIsFade] = useState(false);
+  const [carrosselPausado, setCarrosselPausado] = useState(() => prefereMenosMovimento());
   const [selectedPerson, setSelectedPerson] = useState<Aniversariante | null>(null);
 
-  // Recalculado a cada renderização (o slider re-renderiza a cada 5s),
-  // o que atualiza a lista e o destaque automaticamente na virada do dia/mês.
   const { dia: diaAtual, mes: mesAtual } = diaEMesAtuais();
+  const mesSeguinte = mesAtual === 12 ? 1 : mesAtual + 1;
 
-  const aniversariantesDoMes = useMemo(
+  const aniversariantesHoje = useMemo(
     () => aniversariantesData
-      .filter((person) => fazAniversarioNoMes(person, mesAtual))
+      .filter((person) => fazAniversarioNoDia(person, diaAtual, mesAtual))
       .sort(compararPorData),
-    [aniversariantesData, mesAtual]
+    [aniversariantesData, diaAtual, mesAtual]
   );
 
-  const idsAniversariantesDeHoje = useMemo(
-    () => new Set(
-      aniversariantesDoMes
-        .filter((person) => fazAniversarioNoDia(person, diaAtual, mesAtual))
-        .map((person) => person.id)
-    ),
-    [aniversariantesDoMes, diaAtual, mesAtual]
+  const aniversariantesFuturosMes = useMemo(
+    () => aniversariantesData
+      .filter((person) => fazAniversarioNoMes(person, mesAtual) && Number(person.day) > diaAtual)
+      .sort(compararPorData),
+    [aniversariantesData, diaAtual, mesAtual]
   );
 
-  // Banners da planilha que estão dentro do período de exibição hoje.
-  // Imagens que falharem ao carregar (link quebrado) saem da rotação.
+  const aniversariantesPassadosMes = useMemo(
+    () => aniversariantesData
+      .filter((person) => fazAniversarioNoMes(person, mesAtual) && Number(person.day) < diaAtual)
+      .sort(compararPorData),
+    [aniversariantesData, diaAtual, mesAtual]
+  );
+
+  const aniversariantesProximos = useMemo(() => {
+    if (aniversariantesFuturosMes.length > 0) {
+      return aniversariantesFuturosMes;
+    }
+
+    return aniversariantesData
+      .filter((person) => fazAniversarioNoMes(person, mesSeguinte))
+      .sort(compararPorData)
+      .slice(0, 5);
+  }, [aniversariantesData, aniversariantesFuturosMes, mesSeguinte]);
+
+  const emDestaque = useMemo(
+    () => [...aniversariantesHoje, ...aniversariantesProximos],
+    [aniversariantesHoje, aniversariantesProximos]
+  );
+
   const hojeISO = dataDeHojeISO();
   const [imagensComFalha, setImagensComFalha] = useState<string[]>([]);
 
@@ -96,14 +142,31 @@ export function Home({
     [bannersData, hojeISO, imagensComFalha]
   );
 
+  const avisosAtivos = useMemo(
+    () => ordenarAvisos(avisosData.filter((aviso) => avisoEstaAtivo(aviso, hojeISO))),
+    [avisosData, hojeISO]
+  );
+
+  const atalhos = useMemo(
+    () => [
+      ...sistemasDiariosData.filter((item) => item.url?.trim()),
+      ...ATALHOS_EXTRAS.filter((item) => item.url?.trim()).map((item, index) => ({
+        id: 1000 + index,
+        titulo: item.titulo,
+        url: item.url,
+        imagem: iconeAcessoRapido(item.imagem, item.titulo),
+      })),
+    ],
+    [sistemasDiariosData]
+  );
+
   const marcarBannerComFalha = useCallback((imagem: string) => {
     console.warn('Banner não pôde ser carregado e foi ignorado:', imagem);
     setImagensComFalha((atual) => (atual.includes(imagem) ? atual : [...atual, imagem]));
   }, []);
 
   const totalBanners = bannersAtivos.length;
-
-  // Mantém o índice válido se a lista de banners mudar de tamanho.
+  const mostrarCarrossel = !bannersLoading && totalBanners > 0;
   const slideAtual = totalBanners > 0 ? currentSlide % totalBanners : 0;
 
   const changeSlide = useCallback((nextIndex: number) => {
@@ -124,7 +187,7 @@ export function Home({
   };
 
   useEffect(() => {
-    if (totalBanners <= 1) return;
+    if (totalBanners <= 1 || carrosselPausado) return;
 
     const interval = setInterval(() => {
       nextSlide();
@@ -133,55 +196,38 @@ export function Home({
     return () => {
       clearInterval(interval);
     };
-  }, [nextSlide, totalBanners]);
-
-  // A foto grande começa pelo aniversariante do dia (se houver);
-  // depois a rotação segue normalmente pela lista do mês.
-  useEffect(() => {
-    const primeiroDeHoje = aniversariantesDoMes.find(
-      (person) => idsAniversariantesDeHoje.has(person.id)
-    );
-
-    setSelectedPerson(primeiroDeHoje || aniversariantesDoMes[0] || null);
-  }, [aniversariantesDoMes, idsAniversariantesDeHoje]);
+  }, [nextSlide, totalBanners, carrosselPausado]);
 
   useEffect(() => {
-    if (aniversariantesDoMes.length <= 1) {
+    setSelectedPerson(emDestaque[0] || null);
+  }, [emDestaque]);
+
+  useEffect(() => {
+    if (emDestaque.length <= 1 || prefereMenosMovimento()) {
       return;
     }
 
     const interval = setInterval(() => {
       setSelectedPerson((currentPerson) => {
-        const currentIndex = aniversariantesDoMes.findIndex(
-          (person) => person.id === currentPerson?.id
-        );
-
-        const nextIndex =
-          currentIndex === -1
-            ? 0
-            : (currentIndex + 1) % aniversariantesDoMes.length;
-
-        return aniversariantesDoMes[nextIndex];
+        const currentIndex = emDestaque.findIndex((person) => person.id === currentPerson?.id);
+        const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % emDestaque.length;
+        return emDestaque[nextIndex];
       });
     }, 5000);
 
     return () => {
       clearInterval(interval);
     };
-  }, [aniversariantesDoMes]);
+  }, [emDestaque]);
 
-  // Pré-carrega apenas as fotos exibidas na Home (aniversariantes do mês).
   useEffect(() => {
-    aniversariantesDoMes.forEach((person) => {
+    emDestaque.concat(aniversariantesPassadosMes).forEach((person) => {
       if (!person.image?.trim()) return;
-
       const img = new Image();
       img.src = urlDeImagem(person.image);
     });
-  }, [aniversariantesDoMes]);
+  }, [emDestaque, aniversariantesPassadosMes]);
 
-  // Pré-carrega os banners e já descarta os que não carregarem,
-  // antes mesmo de chegar a vez deles no carrossel.
   useEffect(() => {
     bannersAtivos.forEach(({ url }) => {
       const img = new Image();
@@ -190,68 +236,149 @@ export function Home({
     });
   }, [bannersAtivos, marcarBannerComFalha]);
 
+  const renderPessoa = (person: Aniversariante, destaque: boolean) => {
+    const isSelected = selectedPerson?.id === person.id;
+    const isHoje = aniversariantesHoje.some((item) => item.id === person.id);
+    const classes = ['birthday-item'];
+    if (destaque && isSelected) classes.push('selecionado');
+    if (isHoje) classes.push('hoje');
+
+    return (
+      <button
+        key={person.id}
+        type="button"
+        className={classes.join(' ')}
+        onClick={() => setSelectedPerson(person)}
+      >
+        <span className="birthday-nome">{person.name}</span>
+        <span className="birthday-direita">
+          {isHoje && <span className="selo-hoje">Hoje</span>}
+          <span className="birthday-data">{formatarDiaMes(person)}</span>
+        </span>
+      </button>
+    );
+  };
+
   return (
     <main className="wrap home">
       <header className="page-banner">
         <div>
           <p className="eyebrow">{dataPorExtenso()}</p>
-          <h2>{saudacao()}! Boas-vindas à Intranet da SET</h2>
+          <h1>{saudacao()}! Boas-vindas à Intranet da SET</h1>
           <p className="page-banner-lead">
             Ramais, documentos, aniversariantes e os sistemas do dia a dia da Secretaria do Trabalho.
           </p>
         </div>
       </header>
 
-      <section className="home-destaques">
-        <div className="panel slider-container">
-          {bannersLoading ? null : totalBanners > 0 ? (
-            <>
-              <img
-                src={bannersAtivos[slideAtual].url}
-                alt={bannersAtivos[slideAtual].titulo || `Banner de Avisos ${slideAtual + 1}`}
-                className={isFade ? 'slider-imagem fade' : 'slider-imagem'}
-                onError={() => marcarBannerComFalha(bannersAtivos[slideAtual].url)}
-              />
-
-              {totalBanners > 1 && (
-                <>
-                  <button type="button" onClick={prevSlide} className="slider-btn slider-btn-anterior" aria-label="Imagem Anterior">‹</button>
-                  <button type="button" onClick={nextSlide} className="slider-btn slider-btn-proximo" aria-label="Próxima Imagem">›</button>
-
-                  <div className="slider-pontos">
-                    {bannersAtivos.map((banner, index) => (
-                      <button
-                        key={banner.url}
-                        type="button"
-                        onClick={() => changeSlide(index)}
-                        aria-label={`Ir para o banner ${index + 1}`}
-                        aria-current={index === slideAtual ? 'true' : undefined}
-                        className={index === slideAtual ? 'slider-ponto is-on' : 'slider-ponto'}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </>
-          ) : (
-            <BannerPadrao />
-          )}
+      <section className="home-sistemas" aria-labelledby="titulo-acesso-rapido">
+        <div className="home-secao-cabecalho">
+          <div>
+            <p className="eyebrow">Sistemas do dia a dia</p>
+            <h2 id="titulo-acesso-rapido" className="home-secao-titulo">Acesso rápido</h2>
+          </div>
         </div>
+
+        {sistemasDiariosLoading ? (
+          <MensagemEstado mensagem="Carregando sistemas..." />
+        ) : sistemasDiariosError ? (
+          <MensagemErro
+            mensagem="Não foi possível carregar os sistemas."
+            onTentarNovamente={onRecarregarSistemasDiarios}
+          />
+        ) : (
+          <ul className="sistemas-diarios-lista">
+            {atalhos.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sistema-diario-card"
+                  onClick={(e) => e.currentTarget.blur()}
+                >
+                  <span className="sistema-diario-icone">
+                    <img
+                      src={urlDeImagem(iconeAcessoRapido(item.imagem, item.titulo))}
+                      alt=""
+                      onError={(evento) => {
+                        const img = evento.currentTarget;
+                        const atual = img.getAttribute('src') || '';
+                        const alternativo = iconeAcessoRapidoAlternativo(atual);
+
+                        if (alternativo && img.dataset.ext !== '1') {
+                          img.dataset.ext = '1';
+                          img.src = alternativo;
+                          return;
+                        }
+
+                        if (atual !== ICONE_PADRAO) {
+                          img.src = ICONE_PADRAO;
+                        }
+                      }}
+                    />
+                  </span>
+                  <span className="sistema-diario-title">{tituloExibicao(item.titulo)}</span>
+                  <span className="sistema-diario-abrir" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="home-divisor" role="presentation" aria-hidden="true" />
+
+      <section className={mostrarCarrossel ? 'home-destaques' : 'home-destaques sem-carrossel'}>
+        {mostrarCarrossel && (
+          <div className="panel slider-container">
+            <img
+              src={bannersAtivos[slideAtual].url}
+              alt={bannersAtivos[slideAtual].titulo || `Banner ${slideAtual + 1}`}
+              className={isFade ? 'slider-imagem fade' : 'slider-imagem'}
+              onError={() => marcarBannerComFalha(bannersAtivos[slideAtual].url)}
+            />
+
+            {totalBanners > 1 && (
+              <>
+                <button type="button" onClick={prevSlide} className="slider-btn slider-btn-anterior" aria-label="Imagem anterior">‹</button>
+                <button type="button" onClick={nextSlide} className="slider-btn slider-btn-proximo" aria-label="Próxima imagem">›</button>
+
+                <div className="slider-pontos">
+                  {bannersAtivos.map((banner, index) => (
+                    <button
+                      key={banner.url}
+                      type="button"
+                      onClick={() => changeSlide(index)}
+                      aria-label={`Ir para o banner ${index + 1}`}
+                      aria-current={index === slideAtual ? 'true' : undefined}
+                      className={index === slideAtual ? 'slider-ponto is-on' : 'slider-ponto'}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    className="slider-pausa"
+                    onClick={() => setCarrosselPausado((pausado) => !pausado)}
+                    aria-pressed={carrosselPausado}
+                  >
+                    {carrosselPausado ? 'Reproduzir' : 'Pausar'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         <aside className="panel home-aniversariantes">
           <div className="panel-head">
             <div>
               <p className="eyebrow">Este mês</p>
-              <h3 className="panel-title">Aniversariantes</h3>
+              <h2 className="panel-title">Aniversariantes</h2>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('aniversariantes')}
-              className="linkish"
-            >
-              Ver todos →
-            </button>
+            <Link to={ROTAS.aniversariantes} className="linkish">
+              Ver todos
+            </Link>
           </div>
 
           <div className="home-foto-moldura">
@@ -265,7 +392,7 @@ export function Home({
               alt={
                 selectedPerson
                   ? `Aniversariante ${selectedPerson.name}`
-                  : 'Banner padrão'
+                  : 'Foto padrão de aniversariante'
               }
               onError={(e) => {
                 e.currentTarget.src = BANNER_ESQUERDA_SUPERIOR;
@@ -277,95 +404,162 @@ export function Home({
           <div className="home-lista-aniversariantes">
             {aniversariantesLoading ? (
               <MensagemEstado compacta mensagem="Carregando aniversariantes..." />
-
             ) : aniversariantesError ? (
               <MensagemErro
                 compacta
                 mensagem="Não foi possível carregar os aniversariantes."
                 onTentarNovamente={onRecarregarAniversariantes}
               />
-
-            ) : aniversariantesDoMes.length === 0 ? (
+            ) : emDestaque.length === 0 && aniversariantesPassadosMes.length === 0 ? (
               <MensagemEstado compacta mensagem="Nenhum aniversariante neste mês." />
-
             ) : (
-              aniversariantesDoMes.map((person) => {
-                const isSelected = selectedPerson?.id === person.id;
-                const isHoje = idsAniversariantesDeHoje.has(person.id);
+              <>
+                {aniversariantesHoje.length > 0 && (
+                  <div className="birthday-grupo">
+                    <p className="eyebrow">Hoje</p>
+                    {aniversariantesHoje.map((person) => renderPessoa(person, true))}
+                  </div>
+                )}
 
-                const classes = ['birthday-item'];
-                if (isSelected) classes.push('selecionado');
-                if (isHoje) classes.push('hoje');
+                {aniversariantesProximos.length > 0 && (
+                  <div className="birthday-grupo">
+                    <p className="eyebrow">Próximos</p>
+                    {aniversariantesProximos.map((person) => renderPessoa(person, true))}
+                  </div>
+                )}
 
-                return (
-                  <button
-                    key={person.id}
-                    type="button"
-                    className={classes.join(' ')}
-                    onClick={() => setSelectedPerson(person)}
-                  >
-                    <span className="birthday-nome">
-                      {person.name}
-                    </span>
-
-                    <span className="birthday-direita">
-                      {isHoje && (
-                        <span className="selo-hoje">Hoje</span>
-                      )}
-
-                      <span className="birthday-data">
-                        {formatarDiaMes(person)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })
+                {aniversariantesPassadosMes.length > 0 && (
+                  <div className="birthday-grupo">
+                    {aniversariantesPassadosMes.map((person) => renderPessoa(person, false))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </aside>
       </section>
 
-      <section className="home-sistemas">
-        <div className="home-secao-cabecalho">
-          <p className="eyebrow">Acesso rápido</p>
-          <h3 className="home-secao-titulo">Sistemas de uso diário</h3>
-        </div>
+      <div className="home-divisor" role="presentation" aria-hidden="true" />
 
-        {sistemasDiariosLoading ? (
-          <MensagemEstado mensagem="Carregando sistemas..." />
+      {!avisosLoading && !avisosError && avisosAtivos.length > 0 && (
+        <section className="home-avisos" aria-labelledby="titulo-avisos">
+          <div className="home-secao-cabecalho">
+            <div>
+              <p className="eyebrow">Comunicados internos</p>
+              <h2 id="titulo-avisos" className="home-secao-titulo">Avisos da SET</h2>
+            </div>
+          </div>
 
-        ) : sistemasDiariosError ? (
-          <MensagemErro
-            mensagem="Não foi possível carregar os sistemas."
-            onTentarNovamente={onRecarregarSistemasDiarios}
-          />
-
-        ) : (
-          <ul className="sistemas-diarios-lista">
-            {sistemasDiariosData.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sistema-diario-card"
-                  // O sistema abre em nova aba: tira o foco do card para que,
-                  // ao voltar para a intranet, ele não fique destacado.
-                  onClick={(e) => e.currentTarget.blur()}
-                >
-                  <span className="sistema-diario-icone">
-                    <img src={item.imagem} alt="" />
-                  </span>
-
-                  <span className="sistema-diario-title">
-                    {item.titulo}
-                  </span>
-
-                  <span className="sistema-diario-abrir" aria-hidden="true">↗</span>
-                </a>
+          <ul className="avisos-lista">
+            {avisosAtivos.map((aviso) => (
+              <li key={aviso.id} className={aviso.fixar ? 'aviso-card is-fixo' : 'aviso-card'}>
+                <div className="aviso-cabecalho">
+                  {aviso.fixar && <span className="badge badge-orange">Fixado</span>}
+                  {aviso.data && <p className="aviso-data">{aviso.data}</p>}
+                </div>
+                <h3 className="aviso-titulo">{aviso.titulo}</h3>
+                {aviso.texto && <p className="aviso-texto">{aviso.texto}</p>}
+                {aviso.link && (
+                  <a href={aviso.link} target="_blank" rel="noopener noreferrer" className="linkish">
+                    Ler mais
+                  </a>
+                )}
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {avisosError && (
+        <MensagemErro
+          mensagem="Não foi possível carregar os avisos da SET."
+          onTentarNovamente={onRecarregarAvisos}
+        />
+      )}
+
+      {(!avisosLoading && !avisosError && avisosAtivos.length > 0) || avisosError ? (
+        <div className="home-divisor" role="presentation" aria-hidden="true" />
+      ) : null}
+
+      <section className="home-noticias">
+        <div className="home-secao-cabecalho">
+          <div>
+            <p className="eyebrow">Governo do Estado do Ceará</p>
+            <h2 className="home-secao-titulo">Notícias</h2>
+          </div>
+
+          <a
+            href="https://www.ce.gov.br/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="linkish"
+          >
+            Ver todas no ce.gov.br
+          </a>
+        </div>
+
+        {noticiasLoading ? (
+          <MensagemEstado mensagem="Carregando notícias..." />
+        ) : noticiasError ? (
+          <MensagemErro
+            mensagem="Não foi possível carregar as notícias do Governo do Estado."
+            onTentarNovamente={onRecarregarNoticias}
+          />
+        ) : noticiasData.length === 0 ? (
+          <MensagemEstado mensagem="Nenhuma notícia disponível no momento." />
+        ) : (
+          <div className="noticias-grade">
+            {noticiasData[0] && (
+              <a
+                href={noticiasData[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="noticia-destaque"
+              >
+                <div className="noticia-foto">
+                  {noticiasData[0].imagem ? (
+                    <img src={noticiasData[0].imagem} alt="" />
+                  ) : (
+                    <span className="noticia-foto-vazia" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="noticia-corpo">
+                  <p className="noticia-data">{noticiasData[0].dataFormatada}</p>
+                  <h3 className="noticia-titulo">{noticiasData[0].titulo}</h3>
+                  {noticiasData[0].resumo && (
+                    <p className="noticia-resumo">{noticiasData[0].resumo}</p>
+                  )}
+                </div>
+              </a>
+            )}
+
+            <ul className="noticias-lista">
+              {noticiasData.slice(1).map((noticia) => (
+                <li key={noticia.id}>
+                  <a
+                    href={noticia.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="noticia-card"
+                  >
+                    <div className="noticia-foto noticia-foto-pequena">
+                      {noticia.imagem ? (
+                        <img src={noticia.imagem} alt="" />
+                      ) : (
+                        <span className="noticia-foto-vazia" aria-hidden="true" />
+                      )}
+                    </div>
+
+                    <div className="noticia-corpo">
+                      <p className="noticia-data">{noticia.dataFormatada}</p>
+                      <h3 className="noticia-titulo">{noticia.titulo}</h3>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
     </main>

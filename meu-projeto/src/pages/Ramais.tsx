@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDadosApi } from '../hooks/useDadosApi';
 import { CabecalhoPagina } from '../components/CabecalhoPagina';
 import { MensagemErro } from '../components/MensagemErro';
 import { MensagemEstado } from '../components/MensagemEstado';
 import { contemTermo } from '../utils/texto';
+import { contarItens, nomesDaEquipe, NUMERO_GERAL_SET, ramalCurto } from '../utils/formato';
 import type { Ramal } from '../types';
 import '../styles/shared.css';
 import './Ramais.css';
@@ -13,7 +15,9 @@ type RamaisProps = {
 };
 
 export function Ramais({ onBack }: RamaisProps) {
-  const [ramalSearch, setRamalSearch] = useState('');
+  const [params] = useSearchParams();
+  const [ramalSearch, setRamalSearch] = useState(params.get('q') || '');
+  const [ramalCopiado, setRamalCopiado] = useState<string | null>(null);
 
   const {
     data: ramaisData,
@@ -22,9 +26,25 @@ export function Ramais({ onBack }: RamaisProps) {
     recarregar: recarregarRamais
   } = useDadosApi<Ramal>('ramais');
 
-  const filteredRamais = ramaisData.filter(item =>
+  useEffect(() => {
+    setRamalSearch(params.get('q') || '');
+  }, [params]);
+
+  const filteredRamais = ramaisData.filter((item) =>
     contemTermo(ramalSearch, item.setor, item.equipe, item.ramal, item.email)
   );
+
+  const copiarRamal = async (valor: string) => {
+    const texto = ramalCurto(valor) || valor;
+
+    try {
+      await navigator.clipboard.writeText(texto);
+      setRamalCopiado(texto);
+      window.setTimeout(() => setRamalCopiado((atual) => (atual === texto ? null : atual)), 2000);
+    } catch {
+      setRamalCopiado(null);
+    }
+  };
 
   return (
     <main className="wrap">
@@ -59,28 +79,51 @@ export function Ramais({ onBack }: RamaisProps) {
       ) : (
         <>
           <p className="eyebrow pagina-contador">
-            {filteredRamais.length} ramal(is) encontrado(s)
+            {contarItens(filteredRamais.length, 'ramal', 'ramais')}
           </p>
 
           <div className="cards-grid">
-            {filteredRamais.map((ramal, index) => (
-              <div key={index} className="ramal-card">
-                <h3 className="ramal-setor">{ramal.setor}</h3>
+            {filteredRamais.map((ramal, index) => {
+              const curto = ramalCurto(ramal.ramal);
+              const nomes = nomesDaEquipe(ramal.equipe);
 
-                <p className="ramal-numero">
-                  <span className="eyebrow">Ramal</span>
-                  <strong>{ramal.ramal || '—'}</strong>
-                </p>
+              return (
+                <div key={`${ramal.setor}-${index}`} className="ramal-card">
+                  <h2 className="ramal-setor">{ramal.setor}</h2>
 
-                {ramal.equipe && <p className="ramal-equipe">{ramal.equipe}</p>}
+                  <p className="ramal-numero">
+                    <span className="eyebrow">Ramal</span>
+                    <strong>{curto || ramal.ramal || '-'}</strong>
+                  </p>
 
-                {ramal.email && (
-                  <a className="ramal-email" href={`mailto:${ramal.email}`}>
-                    {ramal.email}
-                  </a>
-                )}
-              </div>
-            ))}
+                  <p className="ramal-geral">{NUMERO_GERAL_SET}</p>
+
+                  {nomes.length > 0 && (
+                    <ul className="ramal-nomes">
+                      {nomes.map((nome) => (
+                        <li key={nome}>{nome}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {ramal.email && (
+                    <a className="ramal-email" href={`mailto:${ramal.email}`}>
+                      {ramal.email}
+                    </a>
+                  )}
+
+                  {curto && (
+                    <button
+                      type="button"
+                      className="btn-ghost btn-small ramal-copiar"
+                      onClick={() => copiarRamal(ramal.ramal)}
+                    >
+                      {ramalCopiado === curto ? 'Ramal copiado' : 'Copiar ramal'}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </>
       )}

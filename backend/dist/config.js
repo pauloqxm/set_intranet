@@ -12,6 +12,9 @@ const PADROES = {
     CACHE_TTL_MINUTOS: 1,
     TIMEOUT_GOOGLE_SEGUNDOS: 8,
     CACHE_IMAGENS_HORAS: 6,
+    CACHE_NOTICIAS_MINUTOS: 15,
+    TIMEOUT_NOTICIAS_SEGUNDOS: 10,
+    NOTICIAS_QUANTIDADE: 5,
 };
 function lerTexto(nome, padrao) {
     const valor = process.env[nome]?.trim();
@@ -38,4 +41,7 @@ exports.config = {
     cacheTtlMs: lerNumeroPositivo('CACHE_TTL_MINUTOS', PADROES.CACHE_TTL_MINUTOS) * 60 * 1000,
     timeoutGoogleMs: lerNumeroPositivo('TIMEOUT_GOOGLE_SEGUNDOS', PADROES.TIMEOUT_GOOGLE_SEGUNDOS) * 1000,
     cacheImagensMs: lerNumeroPositivo('CACHE_IMAGENS_HORAS', PADROES.CACHE_IMAGENS_HORAS) * 60 * 60 * 1000,
+    cacheNoticiasMs: lerNumeroPositivo('CACHE_NOTICIAS_MINUTOS', PADROES.CACHE_NOTICIAS_MINUTOS) * 60 * 1000,
+    timeoutNoticiasMs: lerNumeroPositivo('TIMEOUT_NOTICIAS_SEGUNDOS', PADROES.TIMEOUT_NOTICIAS_SEGUNDOS) * 1000,
+    noticiasQuantidade: Math.min(12, Math.round(lerNumeroPositivo('NOTICIAS_QUANTIDADE', PADROES.NOTICIAS_QUANTIDADE))),
 };

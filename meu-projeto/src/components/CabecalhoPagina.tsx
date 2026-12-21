@@ -14,7 +14,7 @@ export function CabecalhoPagina({ titulo, subtitulo, onBack }: CabecalhoPaginaPr
     <header className="page-banner">
       <div>
         <p className="eyebrow">Intranet da SET</p>
-        <h2>{titulo}</h2>
+        <h1>{titulo}</h1>
         {subtitulo && <p className="page-banner-lead">{subtitulo}</p>}
       </div>
 

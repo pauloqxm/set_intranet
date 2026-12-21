@@ -20,6 +20,7 @@ const CABECALHO_POR_ABA: Record<string, string> = {
   Documentos: 'TITULO',
   Institucional: 'TITULO',
   Banners: 'TITULO',
+  Avisos: 'TITULO',
 };
 
 const ABAS = Object.keys(CABECALHO_POR_ABA);
@@ -321,7 +322,7 @@ export async function buscarSistemasDiarios(): Promise<SistemaDiario[]> {
     id: index + 1,
     titulo: row[0]?.trim() || '',
     url: row[1]?.trim() || '',
-    imagem: row[2]?.trim() || IMAGEM_PADRAO_SISTEMA,
+    imagem: resolverImagemSistema(row[2]?.trim() || ''),
   }));
 }
 
@@ -395,13 +396,63 @@ export type Banner = {
   // Datas no formato AAAA-MM-DD, ou null quando não definidas.
   inicio: string | null;
   fim: string | null;
+  ativo: boolean;
+};
+
+export type AvisoSet = {
+  id: number;
+  titulo: string;
+  texto: string;
+  data: string;
+  link: string;
+  inicio: string | null;
+  fim: string | null;
+  ativo: boolean;
+  fixar: boolean;
 };
 
 /**
- * Converte links de compartilhamento do Google Drive para um endereço
- * que pode ser exibido diretamente em uma <img>.
- * Outros links e caminhos locais (ex.: /imagens/Banner/x.jpg) são mantidos.
+ * Ícones dos sistemas: arquivo local (PNG ou SVG) em /imagens/AcessoRapido
+ * ou link do Drive convertido para miniatura.
  */
+function resolverImagemSistema(valor: string): string {
+  const texto = valor.trim();
+
+  if (!texto) {
+    return IMAGEM_PADRAO_SISTEMA;
+  }
+
+  if (/drive\.google\.com|lh3\.googleusercontent\.com/i.test(texto)) {
+    return converterLinkImagem(texto);
+  }
+
+  if (/^https?:\/\//i.test(texto)) {
+    return texto;
+  }
+
+  const normalizado = texto.replace(/\\/g, '/');
+
+  if (normalizado.startsWith('/imagens/')) {
+    return normalizado;
+  }
+
+  if (normalizado.startsWith('imagens/')) {
+    return `/${normalizado}`;
+  }
+
+  const nome = normalizado.split('/').pop() || normalizado;
+
+  if (/\.(png|svg)$/i.test(nome)) {
+    return `/imagens/AcessoRapido/${nome}`;
+  }
+
+  if (nome && !nome.includes('.')) {
+    return `/imagens/AcessoRapido/${nome}.png`;
+  }
+
+  return IMAGEM_PADRAO_SISTEMA;
+}
+
 function converterLinkImagem(link: string): string {
   const padroesDrive = [
     /drive\.google\.com\/file\/d\/([\w-]+)/,
@@ -454,6 +505,29 @@ function lerData(valor: string, contexto: string): string | null {
   return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
+/**
+ * Interpreta SIM/NÃO, S/N, 1/0, TRUE/FALSE, ATIVO/INATIVO.
+ * Célula vazia usa o valor padrão (banners e avisos ativos por omissão).
+ */
+function lerLogico(valor: string, padrao: boolean): boolean {
+  const texto = normalizar(valor);
+
+  if (!texto) {
+    return padrao;
+  }
+
+  if (['NAO', 'N', 'FALSE', '0', 'INATIVO', 'OFF'].includes(texto)) {
+    return false;
+  }
+
+  if (['SIM', 'S', 'TRUE', '1', 'ATIVO', 'ON', 'YES'].includes(texto)) {
+    return true;
+  }
+
+  console.warn(`[planilha] Valor lógico ignorado: "${valor}". Use SIM ou NÃO.`);
+  return padrao;
+}
+
 export async function buscarBanners(): Promise<Banner[]> {
   const csv = await buscarCSV('Banners');
 
@@ -474,7 +548,33 @@ export async function buscarBanners(): Promise<Banner[]> {
         imagem: converterLinkImagem(row[1]?.trim() || ''),
         inicio: lerData(row[2] || '', `Banners, linha ${linha} (início)`),
         fim: lerData(row[3] || '', `Banners, linha ${linha} (fim)`),
+        ativo: lerLogico(row[4] || '', true),
       };
     })
     .filter((banner) => banner.imagem !== '');
+}
+
+export async function buscarAvisos(): Promise<AvisoSet[]> {
+  const csv = await buscarCSV('Avisos');
+  const rows = parseCSV(csv);
+
+  if (rows.length <= 1) {
+    return [];
+  }
+
+  return rows.slice(1).map((row, index) => {
+    const linha = index + 2;
+
+    return {
+      id: index + 1,
+      titulo: row[0]?.trim() || '',
+      texto: row[1]?.trim() || '',
+      data: row[2]?.trim() || '',
+      link: row[3]?.trim() || '',
+      inicio: lerData(row[4] || '', `Avisos, linha ${linha} (início)`),
+      fim: lerData(row[5] || '', `Avisos, linha ${linha} (fim)`),
+      ativo: lerLogico(row[6] || '', true),
+      fixar: lerLogico(row[7] || '', false),
+    };
+  }).filter((aviso) => aviso.titulo !== '');
 }

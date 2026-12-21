@@ -22,5 +22,7 @@ export function contemTermo(termo: string, ...textos: (string | undefined | null
     return true;
   }
 
-  return textos.some((texto) => normalizarTexto(texto).includes(termoNormalizado));
+  const padrao = new RegExp(`(?:^|[^a-z0-9])${termoNormalizado.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+
+  return textos.some((texto) => padrao.test(normalizarTexto(texto)));
 }
