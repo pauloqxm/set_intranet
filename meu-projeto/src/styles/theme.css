@@ -1,0 +1,332 @@
+/* ============================================================
+   TEMA (cores, tipografia e peças compartilhadas)
+   Todas as medidas em rem: os botões A- / A / A+ mudam o
+   tamanho da fonte do <html> e o site inteiro acompanha.
+   ============================================================ */
+
+:root {
+  --green: #39b54a;
+  --green-dark: #2f9a3d;
+  --green-soft: #e8f7ea;
+  --orange: #f15a24;
+  --orange-dark: #d94c16;
+  --orange-soft: #fff0ea;
+  --blue: #0071bc;
+  --blue-soft: #e6f3fb;
+  --teal: #0d9488;
+  --teal-soft: #e6f7f5;
+  --bg: #f2f2f2;
+  --white: #ffffff;
+  --ink: #4d4d4d;
+  --ink-soft: #6d6e71;
+  --line: #d1d3d4;
+  --field-line: #c8cacb;
+  --danger: #c1443c;
+  --danger-soft: #fbeae8;
+  --shadow: 0 10px 28px rgba(77, 77, 77, 0.08);
+  --shadow-hover: 0 16px 34px rgba(77, 77, 77, 0.14);
+  --radius: 10px;
+  --font: "Montserrat", system-ui, sans-serif;
+  --max: 1280px;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(57, 181, 74, 0.08), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(241, 90, 36, 0.07), transparent 36%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+h1, h2, h3, h4, p { margin: 0; }
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+::selection { background: var(--green-soft); color: var(--ink); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app > main { flex: 1; }
+
+.wrap {
+  width: min(var(--max), calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   BANNER DE PÁGINA
+   ============================================================ */
+
+.page-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding: 24px 26px 22px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(120deg, rgba(241, 90, 36, 0.16), transparent 42%),
+    linear-gradient(90deg, #0f6a8f 0%, #0d7a72 52%, #2f9a3d 100%);
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.page-banner .eyebrow { color: rgba(255, 255, 255, 0.78); }
+
+.page-banner h2 {
+  margin-top: 4px;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.page-banner-lead {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+}
+
+/* ============================================================
+   PAINEL (card base)
+   ============================================================ */
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* ============================================================
+   BOTÕES
+   ============================================================ */
+
+.btn-run,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  border-radius: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.btn-small { font-size: 0.78rem; padding: 7px 11px; }
+
+.btn-run {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: 0 8px 18px rgba(57, 181, 74, 0.28);
+}
+
+.btn-run:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+.btn-ghost {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+/* Versão translúcida para usar sobre o banner em gradiente */
+.btn-claro {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: var(--white);
+}
+
+.btn-claro:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--green-dark);
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--green-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.linkish:hover { color: var(--orange); }
+
+/* ============================================================
+   CAMPOS
+   ============================================================ */
+
+.campo {
+  width: 100%;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 2px rgba(77, 77, 77, 0.05);
+}
+
+.campo:focus {
+  border-color: var(--green);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(57, 181, 74, 0.15);
+}
+
+.campo::placeholder { color: #8a8c8e; }
+
+/* Campo de busca com lupa desenhada em CSS à esquerda */
+.campo-busca {
+  position: relative;
+  display: block;
+}
+
+.campo-busca::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+  transform: translateY(-60%);
+  pointer-events: none;
+}
+
+.campo-busca::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  width: 6px;
+  height: 2px;
+  background: var(--ink-soft);
+  border-radius: 2px;
+  transform: translateY(4px) rotate(45deg);
+  pointer-events: none;
+}
+
+.campo-busca .campo { padding-left: 38px; }
+
+/* ============================================================
+   CHIPS E SELOS
+   ============================================================ */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip:hover { border-color: var(--green); color: var(--green-dark); }
+
+.chip.is-on {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--white);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-ok { background: var(--green-soft); color: var(--green-dark); }
+
+.badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+.badge-orange { background: var(--orange-soft); color: #c2410c; }
+
+.badge-muted { background: var(--bg); color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

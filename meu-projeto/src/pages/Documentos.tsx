@@ -53,34 +53,31 @@ export function Documentos({ onBack }: DocumentosProps) {
   });
 
   return (
-    <main className="pagina">
-      {/* CABEÇALHO DA PÁGINA */}
-      <CabecalhoPagina titulo="📁 Documentos e Arquivos" onBack={onBack} />
+    <main className="wrap">
+      <CabecalhoPagina
+        titulo="Documentos e arquivos"
+        subtitulo="Publicações, informativos e materiais de gestão da Secretaria."
+        onBack={onBack}
+      />
 
-
-      {/* BARRA DE BUSCA E FILTROS */}
-      <div className="documento-search-panel">
-
-        <div className="documento-search-input-wrapper">
-          <span className="documento-search-icon">🔍</span>
+      <div className="panel pagina-filtros">
+        <label className="campo-busca">
+          <span className="sr-only">Buscar documento</span>
           <input
-            type="text"
-            placeholder="Buscar documento, setor ou assunto..."
+            type="search"
+            placeholder="Buscar documento, órgão ou assunto..."
             value={documentoSearch}
             onChange={(e) => setDocumentoSearch(e.target.value)}
-            className="documento-search-input"
+            className="campo"
           />
-        </div>
+        </label>
 
-        <div className="documento-filtros-tipo">
+        <div className="documento-filtros-tipo" role="group" aria-label="Filtrar por tipo">
           <button
             type="button"
             onClick={() => setDocumentoTipoFiltro('TODOS')}
-            className={
-              documentoTipoFiltro === 'TODOS'
-                ? 'documento-filtro-btn active'
-                : 'documento-filtro-btn'
-            }
+            aria-pressed={documentoTipoFiltro === 'TODOS'}
+            className={documentoTipoFiltro === 'TODOS' ? 'chip is-on' : 'chip'}
           >
             Todos
           </button>
@@ -90,26 +87,19 @@ export function Documentos({ onBack }: DocumentosProps) {
               key={tipo}
               type="button"
               onClick={() => setDocumentoTipoFiltro(tipo)}
-              className={
-                documentoTipoFiltro === tipo
-                  ? 'documento-filtro-btn active'
-                  : 'documento-filtro-btn'
-              }
+              aria-pressed={documentoTipoFiltro === tipo}
+              className={documentoTipoFiltro === tipo ? 'chip is-on' : 'chip'}
             >
               {tipo}
             </button>
           ))}
         </div>
-
       </div>
 
-      {/* CONTADOR DE RESULTADOS */}
-      <div className="documento-resultados-contador">
-        ▦ {filteredDocumentos.length} documento(s) encontrado(s)
-      </div>
+      <p className="eyebrow pagina-contador">
+        {filteredDocumentos.length} documento(s) encontrado(s)
+      </p>
 
-
-      {/* RESULTADOS */}
       {documentosLoading ? (
 
         <MensagemEstado mensagem="Carregando documentos..." />
@@ -154,19 +144,17 @@ export function Documentos({ onBack }: DocumentosProps) {
                     className="documento-card-image"
                   />
 
-                  <span className="documento-badge-tipo">
-                    {documento.tipo}
-                  </span>
-
-                  <span className="documento-badge-formato">
+                  <span className="badge documento-badge-formato">
                     {formato}
                   </span>
                 </div>
 
-
-
-                {/* INFORMAÇÕES */}
                 <div className="documento-card-body">
+                  {documento.tipo && (
+                    <span className="badge badge-ok documento-badge-tipo">
+                      {documento.tipo}
+                    </span>
+                  )}
 
                   <h3 className="documento-card-title">
                     {documento.titulo}
@@ -174,8 +162,8 @@ export function Documentos({ onBack }: DocumentosProps) {
 
                   <div className="documento-card-footer">
                     <div className="documento-card-meta">
-                      <span>🏛️ {documento.orgao}</span>
-                      <span>📅 {documento.dataPublicacao}</span>
+                      {documento.orgao && <span>{documento.orgao}</span>}
+                      {documento.dataPublicacao && <span>{documento.dataPublicacao}</span>}
                     </div>
 
                     <span className="documento-card-open">

@@ -2,37 +2,22 @@
    ESTRUTURA DAS PÁGINAS INTERNAS (Ramais, Documentos...)
    ============================================================ */
 
-.pagina {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 20px;
-}
-
-.pagina-cabecalho {
+.pagina-filtros {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
 }
 
-.pagina-titulo {
-  color: #008837;
-  margin: 0;
-  font-size: 1.25em;
+.pagina-filtros .campo-busca {
+  flex: 1 1 280px;
+  min-width: min(100%, 240px);
 }
 
-/* ============================================================
-   BOTÕES
-   ============================================================ */
-
-.botao-primario {
-  background-color: #008837;
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
+.pagina-contador {
+  margin: 18px 0 10px;
 }
 
 /* ============================================================
@@ -40,51 +25,52 @@
    ============================================================ */
 
 .caixa-estado {
-  padding: 40px;
+  margin-top: 16px;
+  padding: 36px 20px;
   text-align: center;
-  color: #64748b;
-  background-color: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  color: var(--ink-soft);
+  font-weight: 600;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .caixa-estado--erro {
-  color: #b91c1c;
-  background-color: #fef2f2;
-  border-color: #fecaca;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #e3b2ae;
+  box-shadow: none;
 }
 
 /* Versão compacta, usada dentro de cards e menus (sem fundo e borda) */
 .caixa-estado--compacta {
-  padding: 20px;
-  font-size: 0.75em;
-  background-color: transparent;
+  margin-top: 0;
+  padding: 18px 12px;
+  font-size: 0.82rem;
+  background: transparent;
   border: none;
   border-radius: 0;
+  box-shadow: none;
 }
 
-.botao-tentar-novamente {
-  margin-top: 12px;
-  font-size: 0.875em;
-}
-
-.caixa-estado--compacta .botao-tentar-novamente {
-  margin-top: 8px;
-  padding: 4px 10px;
-  font-size: 1em;
-}
+.botao-tentar-novamente { margin-top: 12px; }
 
 /* ============================================================
    SELO "HOJE" (aniversariante do dia)
    ============================================================ */
 
 .selo-hoje {
-  background-color: #ff6600;
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 0.6875em;
-  padding: 2px 6px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -94,21 +80,25 @@
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
 }
 
+.pagina-contador + .cards-grid,
+.pagina-contador + .documento-grid { margin-top: 0; }
+
 .ramal-card {
-  border: 1px solid #e2e8f0;
-  border-left: 5px solid #008837;
-  border-radius: 8px;
-  background-color: #ffffff;
-  padding: 18px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 
 .ramal-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-hover);
 }

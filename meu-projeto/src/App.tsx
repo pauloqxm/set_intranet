@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { useDadosApi } from './hooks/useDadosApi';
 import { ROTAS } from './constants';
 import { Header } from './components/Header';
+import { Rodape } from './components/Rodape';
 import { Home } from './pages/Home';
 import { Ramais } from './pages/Ramais';
 import { Aniversariantes } from './pages/Aniversariantes';
@@ -70,8 +71,10 @@ export default function App() {
   const handleDecreaseFont = () => setFontSizeScale(prev => ajustarFonte(prev - 0.1));
   const handleIncreaseFont = () => setFontSizeScale(prev => ajustarFonte(prev + 0.1));
 
-  // Mantém o tamanho escolhido ao recarregar a página ou voltar outro dia.
+  // Aplicado no <html> porque o CSS usa rem; mantém o tamanho ao recarregar a página.
   useEffect(() => {
+    document.documentElement.style.fontSize = `${16 * fontSizeScale}px`;
+
     try {
       localStorage.setItem(CHAVE_ESCALA_FONTE, String(fontSizeScale));
     } catch {
@@ -87,11 +90,11 @@ export default function App() {
   const irParaHome = () => navegarPara('home');
 
   return (
-    // O tamanho da fonte fica inline por ser dinâmico (botões A- / A / A+).
-    <div className="app" style={{ fontSize: `${16 * fontSizeScale}px` }}>
+    <div className="app">
 
       <Header
         onNavigate={navegarPara}
+        paginaAtual={pathname}
         sistemasDiariosData={sistemasDiariosData}
         institucionalData={institucionalData}
         institucionalLoading={institucionalLoading}
@@ -142,6 +145,8 @@ export default function App() {
         {/* Endereço desconhecido: volta para a Home */}
         <Route path="*" element={<Navigate to={ROTAS.home} replace />} />
       </Routes>
+
+      <Rodape />
     </div>
   );
 }

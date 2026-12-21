@@ -2,20 +2,25 @@ import '../styles/shared.css';
 
 type CabecalhoPaginaProps = {
   titulo: string;
+  subtitulo?: string;
   onBack: () => void;
 };
 
 /**
- * Título das páginas internas, com o botão "Voltar" para a Home.
+ * Banner das páginas internas, com o botão "Voltar" para a Home.
  */
-export function CabecalhoPagina({ titulo, onBack }: CabecalhoPaginaProps) {
+export function CabecalhoPagina({ titulo, subtitulo, onBack }: CabecalhoPaginaProps) {
   return (
-    <div className="pagina-cabecalho">
-      <h2 className="pagina-titulo">{titulo}</h2>
+    <header className="page-banner">
+      <div>
+        <p className="eyebrow">Intranet da SET</p>
+        <h2>{titulo}</h2>
+        {subtitulo && <p className="page-banner-lead">{subtitulo}</p>}
+      </div>
 
-      <button onClick={onBack} className="botao-primario">
-        Voltar
+      <button type="button" onClick={onBack} className="btn-run btn-claro">
+        ← Voltar ao início
       </button>
-    </div>
+    </header>
   );
 }

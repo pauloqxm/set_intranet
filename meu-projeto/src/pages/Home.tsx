@@ -16,6 +16,22 @@ import type { Aniversariante, Banner, Page, SistemaDiario } from '../types';
 import '../styles/shared.css';
 import './Home.css';
 
+function saudacao(): string {
+  const hora = new Date().getHours();
+  if (hora < 12) return 'Bom dia';
+  if (hora < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+/** Ex.: "segunda-feira, 21 de dezembro". */
+function dataPorExtenso(): string {
+  return new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+}
+
 type HomeProps = {
   bannersData: Banner[];
   bannersLoading: boolean;
@@ -175,174 +191,183 @@ export function Home({
   }, [bannersAtivos, marcarBannerComFalha]);
 
   return (
-    <main className="home-main">
-      <div className="home-topo">
-        <section className="home-topo-secao">
-          <div className="home-grid-container">
+    <main className="wrap home">
+      <header className="page-banner">
+        <div>
+          <p className="eyebrow">{dataPorExtenso()}</p>
+          <h2>{saudacao()}! Boas-vindas à Intranet da SET</h2>
+          <p className="page-banner-lead">
+            Ramais, documentos, aniversariantes e os sistemas do dia a dia da Secretaria do Trabalho.
+          </p>
+        </div>
+      </header>
 
-            <div className="home-coluna-esquerda">
-              <div className="home-card home-card-foto">
-                <img
-                  key={selectedPerson ? selectedPerson.id : 'default'}
-                  src={
-                    selectedPerson?.image?.trim()
-                      ? urlDeImagem(selectedPerson.image)
-                      : BANNER_ESQUERDA_SUPERIOR
-                  }
-                  alt={
-                    selectedPerson
-                      ? `Aniversariante ${selectedPerson.name}`
-                      : 'Banner padrão'
-                  }
-                  onError={(e) => {
-                    e.currentTarget.src = BANNER_ESQUERDA_SUPERIOR;
-                  }}
-                  className="home-foto-aniversariante"
-                />
-              </div>
+      <section className="home-destaques">
+        <div className="panel slider-container">
+          {bannersLoading ? null : totalBanners > 0 ? (
+            <>
+              <img
+                src={bannersAtivos[slideAtual].url}
+                alt={bannersAtivos[slideAtual].titulo || `Banner de Avisos ${slideAtual + 1}`}
+                className={isFade ? 'slider-imagem fade' : 'slider-imagem'}
+                onError={() => marcarBannerComFalha(bannersAtivos[slideAtual].url)}
+              />
 
-              <div className="home-card home-card-aniversariantes">
-
-                <div className="home-card-cabecalho">
-                  <h3 className="home-card-titulo">
-                    🎉 Aniversariantes do Mês
-                  </h3>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('aniversariantes')}
-                    className="home-ver-todos"
-                  >
-                    Ver todos →
-                  </button>
-                </div>
-
-                <div className="home-lista-aniversariantes">
-
-                  {aniversariantesLoading ? (
-                    <MensagemEstado compacta mensagem="Carregando aniversariantes..." />
-
-                  ) : aniversariantesError ? (
-                    <MensagemErro
-                      compacta
-                      mensagem="Não foi possível carregar os aniversariantes."
-                      onTentarNovamente={onRecarregarAniversariantes}
-                    />
-
-                  ) : aniversariantesDoMes.length === 0 ? (
-                    <MensagemEstado compacta mensagem="Nenhum aniversariante neste mês." />
-
-                  ) : (
-                    aniversariantesDoMes.map((person) => {
-                      const isSelected = selectedPerson?.id === person.id;
-                      const isHoje = idsAniversariantesDeHoje.has(person.id);
-
-                      const classes = ['birthday-item'];
-                      if (isSelected) classes.push('selecionado');
-                      if (isHoje) classes.push('hoje');
-
-                      return (
-                        <div
-                          key={person.id}
-                          className={classes.join(' ')}
-                          onClick={() => setSelectedPerson(person)}
-                        >
-                          <span className="birthday-nome">
-                            {person.name}
-                          </span>
-
-                          <span className="birthday-direita">
-                            {isHoje && (
-                              <span className="selo-hoje">🎂 HOJE</span>
-                            )}
-
-                            <span className="birthday-data">
-                              {formatarDiaMes(person)}
-                            </span>
-                          </span>
-                        </div>
-                      );
-                    })
-                  )}
-
-                </div>
-              </div>
-            </div>
-
-            <div className="slider-container">
-              {bannersLoading ? null : totalBanners > 0 ? (
+              {totalBanners > 1 && (
                 <>
-                  <img
-                    src={bannersAtivos[slideAtual].url}
-                    alt={bannersAtivos[slideAtual].titulo || `Banner de Avisos ${slideAtual + 1}`}
-                    className={isFade ? 'slider-imagem fade' : 'slider-imagem'}
-                    onError={() => marcarBannerComFalha(bannersAtivos[slideAtual].url)}
-                  />
+                  <button type="button" onClick={prevSlide} className="slider-btn slider-btn-anterior" aria-label="Imagem Anterior">‹</button>
+                  <button type="button" onClick={nextSlide} className="slider-btn slider-btn-proximo" aria-label="Próxima Imagem">›</button>
 
-                  {totalBanners > 1 && (
-                    <>
-                      <button onClick={prevSlide} className="slider-btn slider-btn-anterior" aria-label="Imagem Anterior">‹</button>
-                      <button onClick={nextSlide} className="slider-btn slider-btn-proximo" aria-label="Próxima Imagem">›</button>
-                    </>
-                  )}
-                </>
-              ) : (
-                <BannerPadrao />
-              )}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div className="home-sistemas">
-        <section className="home-sistemas-secao">
-          <h4 className="home-sistemas-titulo">
-            Sistemas de Uso Diário
-          </h4>
-
-          {sistemasDiariosLoading ? (
-            <MensagemEstado compacta mensagem="Carregando sistemas..." />
-
-          ) : sistemasDiariosError ? (
-            <MensagemErro
-              compacta
-              mensagem="Não foi possível carregar os sistemas."
-              onTentarNovamente={onRecarregarSistemasDiarios}
-            />
-
-          ) : (
-            <ul className="sistemas-diarios-lista">
-              {sistemasDiariosData.map((item) => (
-                <li key={item.id} className="sistemas-diarios-item">
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="sistema-diario-link"
-                    // O sistema abre em nova aba: tira o foco do card para que,
-                    // ao voltar para a intranet, ele não fique destacado.
-                    onClick={(e) => e.currentTarget.blur()}
-                  >
-                    <div className="sistema-diario-card">
-
-                      <img
-                        src={item.imagem}
-                        alt=""
-                        className="sistema-diario-icon"
+                  <div className="slider-pontos">
+                    {bannersAtivos.map((banner, index) => (
+                      <button
+                        key={banner.url}
+                        type="button"
+                        onClick={() => changeSlide(index)}
+                        aria-label={`Ir para o banner ${index + 1}`}
+                        aria-current={index === slideAtual ? 'true' : undefined}
+                        className={index === slideAtual ? 'slider-ponto is-on' : 'slider-ponto'}
                       />
-
-                      <span className="sistema-diario-title">
-                        {item.titulo}
-                      </span>
-
-                    </div>
-                  </a>
-                </li>
-              ))}
-            </ul>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <BannerPadrao />
           )}
-        </section>
-      </div>
+        </div>
+
+        <aside className="panel home-aniversariantes">
+          <div className="panel-head">
+            <div>
+              <p className="eyebrow">Este mês</p>
+              <h3 className="panel-title">Aniversariantes</h3>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('aniversariantes')}
+              className="linkish"
+            >
+              Ver todos →
+            </button>
+          </div>
+
+          <div className="home-foto-moldura">
+            <img
+              key={selectedPerson ? selectedPerson.id : 'default'}
+              src={
+                selectedPerson?.image?.trim()
+                  ? urlDeImagem(selectedPerson.image)
+                  : BANNER_ESQUERDA_SUPERIOR
+              }
+              alt={
+                selectedPerson
+                  ? `Aniversariante ${selectedPerson.name}`
+                  : 'Banner padrão'
+              }
+              onError={(e) => {
+                e.currentTarget.src = BANNER_ESQUERDA_SUPERIOR;
+              }}
+              className="home-foto-aniversariante"
+            />
+          </div>
+
+          <div className="home-lista-aniversariantes">
+            {aniversariantesLoading ? (
+              <MensagemEstado compacta mensagem="Carregando aniversariantes..." />
+
+            ) : aniversariantesError ? (
+              <MensagemErro
+                compacta
+                mensagem="Não foi possível carregar os aniversariantes."
+                onTentarNovamente={onRecarregarAniversariantes}
+              />
+
+            ) : aniversariantesDoMes.length === 0 ? (
+              <MensagemEstado compacta mensagem="Nenhum aniversariante neste mês." />
+
+            ) : (
+              aniversariantesDoMes.map((person) => {
+                const isSelected = selectedPerson?.id === person.id;
+                const isHoje = idsAniversariantesDeHoje.has(person.id);
+
+                const classes = ['birthday-item'];
+                if (isSelected) classes.push('selecionado');
+                if (isHoje) classes.push('hoje');
+
+                return (
+                  <button
+                    key={person.id}
+                    type="button"
+                    className={classes.join(' ')}
+                    onClick={() => setSelectedPerson(person)}
+                  >
+                    <span className="birthday-nome">
+                      {person.name}
+                    </span>
+
+                    <span className="birthday-direita">
+                      {isHoje && (
+                        <span className="selo-hoje">Hoje</span>
+                      )}
+
+                      <span className="birthday-data">
+                        {formatarDiaMes(person)}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </aside>
+      </section>
+
+      <section className="home-sistemas">
+        <div className="home-secao-cabecalho">
+          <p className="eyebrow">Acesso rápido</p>
+          <h3 className="home-secao-titulo">Sistemas de uso diário</h3>
+        </div>
+
+        {sistemasDiariosLoading ? (
+          <MensagemEstado mensagem="Carregando sistemas..." />
+
+        ) : sistemasDiariosError ? (
+          <MensagemErro
+            mensagem="Não foi possível carregar os sistemas."
+            onTentarNovamente={onRecarregarSistemasDiarios}
+          />
+
+        ) : (
+          <ul className="sistemas-diarios-lista">
+            {sistemasDiariosData.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sistema-diario-card"
+                  // O sistema abre em nova aba: tira o foco do card para que,
+                  // ao voltar para a intranet, ele não fique destacado.
+                  onClick={(e) => e.currentTarget.blur()}
+                >
+                  <span className="sistema-diario-icone">
+                    <img src={item.imagem} alt="" />
+                  </span>
+
+                  <span className="sistema-diario-title">
+                    {item.titulo}
+                  </span>
+
+                  <span className="sistema-diario-abrir" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

@@ -1,36 +1,39 @@
-.ramais-busca {
-  margin-bottom: 20px;
-}
-
-.ramais-busca-input {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #008837;
-  border-radius: 6px;
-  font-size: 0.9375em;
-  box-sizing: border-box;
-}
-
 .ramal-setor {
-  margin: 0 0 8px 0;
-  font-size: 0.9375em;
-  color: #008837;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
 }
 
 .ramal-numero {
-  margin: 0 0 4px 0;
-  font-weight: bold;
-  font-size: 0.875em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ramal-numero strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--green-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 .ramal-equipe {
-  margin: 0 0 4px 0;
-  font-size: 0.8125em;
-  color: #64748b;
+  margin-top: 6px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
 }
 
 .ramal-email {
-  margin: 0;
-  font-size: 0.8125em;
-  color: #2563eb;
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  word-break: break-all;
 }
+
+.ramal-email:hover { text-decoration: underline; }

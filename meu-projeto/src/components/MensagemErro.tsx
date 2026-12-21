@@ -14,7 +14,7 @@ export function MensagemErro({ mensagem, onTentarNovamente, compacta = false }: 
       <button
         type="button"
         onClick={onTentarNovamente}
-        className="botao-primario botao-tentar-novamente"
+        className="btn-run btn-small botao-tentar-novamente"
       >
         Tentar novamente
       </button>

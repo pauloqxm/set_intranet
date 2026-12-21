@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { HeaderLink } from './HeaderLink';
 import { MensagemErro } from './MensagemErro';
 import { ROTAS, SISTEMAS_INTERNOS } from '../constants';
 import { contemTermo } from '../utils/texto';
@@ -7,12 +6,20 @@ import type { LinkBusca, LinkInstitucional, Page, SistemaDiario } from '../types
 import './Header.css';
 
 const CLASSE_POR_CATEGORIA: Record<string, string> = {
-  'Institucional': 'institucional',
-  'Sistema Interno': 'sistema-interno',
+  'Institucional': 'badge-blue',
+  'Sistema Interno': 'badge-orange',
 };
+
+const PAGINAS_MENU: { page: Page; texto: string }[] = [
+  { page: 'home', texto: 'Início' },
+  { page: 'ramais', texto: 'Ramais' },
+  { page: 'documentos', texto: 'Documentos' },
+  { page: 'aniversariantes', texto: 'Aniversariantes' },
+];
 
 type HeaderProps = {
   onNavigate: (page: Page) => void;
+  paginaAtual: string;
   sistemasDiariosData: SistemaDiario[];
   institucionalData: LinkInstitucional[];
   institucionalLoading: boolean;
@@ -25,6 +32,7 @@ type HeaderProps = {
 
 export function Header({
   onNavigate,
+  paginaAtual,
   sistemasDiariosData,
   institucionalData,
   institucionalLoading,
@@ -36,7 +44,7 @@ export function Header({
 }: HeaderProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<'INSTITUCIONAL' | 'SERVICOS' | null>(null);
+  const [menuInstitucionalAberto, setMenuInstitucionalAberto] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
@@ -66,7 +74,7 @@ export function Header({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setActiveMenu(null);
+        setMenuInstitucionalAberto(false);
       }
 
       if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
@@ -76,7 +84,7 @@ export function Header({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setActiveMenu(null);
+        setMenuInstitucionalAberto(false);
         setShowSearchSuggestions(false);
       }
     };
@@ -90,15 +98,7 @@ export function Header({
     };
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (searchSuggestions.length === 0) {
-      return;
-    }
-
-    const suggestion = searchSuggestions[0];
-
+  const abrirSugestao = (suggestion: LinkBusca) => {
     if (suggestion.page) {
       onNavigate(suggestion.page);
     } else if (suggestion.href) {
@@ -109,50 +109,36 @@ export function Header({
     setShowSearchSuggestions(false);
   };
 
-  const toggleMenu = (menuName: 'INSTITUCIONAL' | 'SERVICOS') => {
-    setActiveMenu(prev => (prev === menuName ? null : menuName));
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (searchSuggestions.length > 0) {
+      abrirSugestao(searchSuggestions[0]);
+    }
   };
 
   return (
-    <>
-      <div className="barra-superior">
-        <div className="barra-superior-conteudo">
+    <header className="topbar">
+      <div className="wrap topbar-linha">
+        <button type="button" className="topbar-marca" onClick={() => onNavigate('home')}>
+          <img
+            className="topbar-logo"
+            src="/imagens/Logo_SET.png"
+            alt="Logo da Secretaria do Trabalho"
+          />
+          <span className="topbar-titulos">
+            <span className="eyebrow">Secretaria do Trabalho</span>
+            <span className="topbar-titulo">Intranet da SET</span>
+          </span>
+        </button>
 
-          <div className="barra-superior-marca" onClick={() => onNavigate('home')}>
-            <img
-              className="barra-superior-logo"
-              src='/imagens/Logo_SET.png'
-              alt='Logo da Secretaria do Trabalho'
-            />
-            <h3 className="barra-superior-titulo">
-              Intranet da SET
-            </h3>
-          </div>
-
-          <div className="barra-superior-acoes">
-            <div className="acessibilidade-painel">
-              <div className="acessibilidade-botoes">
-                <button onClick={onResetFont} className="accessibility-btn" title="Restaurar tamanho da fonte original">A</button>
-                <button onClick={onDecreaseFont} className="accessibility-btn" title="Diminuir tamanho da fonte">A-</button>
-                <button onClick={onIncreaseFont} className="accessibility-btn" title="Aumentar tamanho da fonte">A+</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <header className="cabecalho">
-        <div className="cabecalho-conteudo">
-
-          <div ref={searchBoxRef} className="busca-interna">
-            <div className="busca-interna-rotulo">
-              BUSCA INTERNA
-            </div>
-
-            <form onSubmit={handleSubmit} className="busca-interna-form">
+        <div ref={searchBoxRef} className="topbar-busca">
+          <form onSubmit={handleSubmit} role="search">
+            <label className="campo-busca">
+              <span className="sr-only">Busca interna</span>
               <input
-                type="text"
-                placeholder="Busque por sistemas..."
+                type="search"
+                placeholder="Buscar sistemas e links..."
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -163,145 +149,106 @@ export function Header({
                     setShowSearchSuggestions(true);
                   }
                 }}
-                className="busca-interna-input"
+                className="campo"
+                autoComplete="off"
               />
-              <button type="submit" className="busca-interna-botao">
-                <img
-                  src="/imagens/Header/icone_busca.png"
-                  alt="Icone busca"
-                />
-              </button>
-            </form>
+            </label>
+          </form>
 
-            {showSearchSuggestions && searchSuggestions.length > 0 && (
-              <div className="busca-sugestoes">
-                {searchSuggestions.map((suggestion, index) => (
-                  <button
-                    key={`${suggestion.text}-${index}`}
-                    type="button"
-                    onClick={() => {
-                      if (suggestion.page) {
-                        onNavigate(suggestion.page);
-                      } else if (suggestion.href) {
-                        window.open(suggestion.href, '_blank', 'noopener,noreferrer');
-                      }
+          {showSearchSuggestions && searchSuggestions.length > 0 && (
+            <div className="topbar-flutuante busca-sugestoes">
+              {searchSuggestions.map((suggestion, index) => (
+                <button
+                  key={`${suggestion.text}-${index}`}
+                  type="button"
+                  onClick={() => abrirSugestao(suggestion)}
+                  className="busca-sugestao"
+                >
+                  <span>{suggestion.text}</span>
+                  <span className={`badge ${CLASSE_POR_CATEGORIA[suggestion.categoria] || 'badge-ok'}`}>
+                    {suggestion.categoria}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
-                      setSearchTerm('');
-                      setShowSearchSuggestions(false);
-                    }}
-                    className="busca-sugestao"
-                  >
-                    <span>› {suggestion.text}</span>
-                    <span className={`busca-sugestao-categoria ${CLASSE_POR_CATEGORIA[suggestion.categoria] || ''}`}>
-                      {suggestion.categoria}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {showSearchSuggestions && searchTerm.trim() !== '' && searchSuggestions.length === 0 && (
-              <div className="busca-sem-resultado">
-                Nenhum sistema ou link encontrado.
-              </div>
-            )}
-          </div>
-
-          <nav className="cabecalho-links">
-
-            <div className="cabecalho-links-divisor" />
-
-            <HeaderLink
-              icon="/imagens/Header/icone+.png"
-              href={`#${ROTAS.documentos}`}
-              text={<>DOCUMENTOS <br />& ARQUIVOS</>}
-            />
-
-            <div className="cabecalho-links-divisor" />
-
-            <HeaderLink
-              icon="/imagens/Header/icone_info.svg"
-              href={`#${ROTAS.ramais}`}
-              text={<>LISTA DE<br />RAMAIS</>}
-            />
-
-          </nav>
+          {showSearchSuggestions && searchTerm.trim() !== '' && searchSuggestions.length === 0 && (
+            <div className="topbar-flutuante busca-sem-resultado">
+              Nenhum sistema ou link encontrado.
+            </div>
+          )}
         </div>
 
-        <div ref={menuRef} className="menu-area">
-          <div className="menu-barra">
-            <div className="menu-barra-itens">
+        <div className="topbar-fonte" role="group" aria-label="Tamanho da fonte">
+          <button type="button" onClick={onDecreaseFont} className="btn-ghost btn-small" title="Diminuir tamanho da fonte">A-</button>
+          <button type="button" onClick={onResetFont} className="btn-ghost btn-small" title="Restaurar tamanho da fonte original">A</button>
+          <button type="button" onClick={onIncreaseFont} className="btn-ghost btn-small" title="Aumentar tamanho da fonte">A+</button>
+        </div>
+      </div>
 
+      <div className="topbar-nav-faixa">
+        <nav className="wrap topbar-nav" aria-label="Páginas da intranet">
+          {PAGINAS_MENU.map(({ page, texto }) => {
+            const ativa = paginaAtual === ROTAS[page];
+
+            return (
               <button
-                onClick={() => toggleMenu('INSTITUCIONAL')}
-                aria-expanded={activeMenu === 'INSTITUCIONAL'}
-                className={activeMenu === 'INSTITUCIONAL' ? 'menu-botao ativo' : 'menu-botao'}
+                key={page}
+                type="button"
+                onClick={() => onNavigate(page)}
+                aria-current={ativa ? 'page' : undefined}
+                className={ativa ? 'nav-pilula is-on' : 'nav-pilula'}
               >
-                <img src="/imagens/Header/img_topicos.png" alt="" />
-                INSTITUCIONAL
+                {texto}
               </button>
+            );
+          })}
 
-            </div>
-          </div>
+          <div ref={menuRef} className="menu-institucional">
+            <button
+              type="button"
+              onClick={() => setMenuInstitucionalAberto((aberto) => !aberto)}
+              aria-expanded={menuInstitucionalAberto}
+              aria-haspopup="true"
+              className="menu-toggle"
+            >
+              <span className="menu-icone" aria-hidden="true" />
+              Institucional
+            </button>
 
-          {activeMenu && (
-            <div className="menu-dropdown">
-              <div className="menu-dropdown-conteudo">
-                <button onClick={() => setActiveMenu(null)} className="menu-fechar">
-                  ✕
-                </button>
-
-                {activeMenu === 'INSTITUCIONAL' && institucionalLoading && (
-                  <div className="menu-carregando">
-                    Carregando links...
-                  </div>
-                )}
-
-                {activeMenu === 'INSTITUCIONAL' && !institucionalLoading && institucionalError && (
+            {menuInstitucionalAberto && (
+              <div className="topbar-flutuante menu-lista">
+                {institucionalLoading ? (
+                  <p className="menu-aviso">Carregando links...</p>
+                ) : institucionalError ? (
                   <MensagemErro
                     compacta
                     mensagem="Não foi possível carregar os links institucionais."
                     onTentarNovamente={onRecarregarInstitucional}
                   />
+                ) : institucionalData.length === 0 ? (
+                  <p className="menu-aviso">Nenhum link cadastrado.</p>
+                ) : (
+                  institucionalData.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="menu-link"
+                      onClick={() => setMenuInstitucionalAberto(false)}
+                    >
+                      {link.texto}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))
                 )}
-
-                {activeMenu === 'INSTITUCIONAL' && !institucionalLoading && !institucionalError && (
-                  <div>
-                    <div className="menu-links">
-                      {institucionalData.map((link, index) => (
-                        <React.Fragment key={link.id}>
-                          {index > 0 && (
-                            <span className="menu-links-divisor">
-                              |
-                            </span>
-                          )}
-
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="dropdown-link"
-                          >
-                            {link.texto}
-                          </a>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
               </div>
-            </div>
-          )}
-        </div>
-
-        <div className="cabecalho-detalhe">
-          <img
-            src="/imagens/Header/bg-bottom-menu.svg"
-            alt="Detalhe"
-          />
-        </div>
-      </header>
-    </>
+            )}
+          </div>
+        </nav>
+      </div>
+    </header>
   );
 }

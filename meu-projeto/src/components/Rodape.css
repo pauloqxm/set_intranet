@@ -1,0 +1,31 @@
+.rodape {
+  margin-top: 36px;
+  padding-bottom: 28px;
+}
+
+.rodape-faixa {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.7fr;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rodape-verde { background: var(--green); }
+
+.rodape-azul { background: var(--blue); }
+
+.rodape-laranja { background: var(--orange); }
+
+.rodape-titulo {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rodape-nota {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}

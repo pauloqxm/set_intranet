@@ -27,17 +27,24 @@ export function Ramais({ onBack }: RamaisProps) {
   );
 
   return (
-    <main className="pagina">
-      <CabecalhoPagina titulo="📞 Lista de Ramais Internos" onBack={onBack} />
+    <main className="wrap">
+      <CabecalhoPagina
+        titulo="Lista de ramais"
+        subtitulo="Telefones, equipes e e-mails dos setores da Secretaria."
+        onBack={onBack}
+      />
 
-      <div className="ramais-busca">
-        <input
-          type="text"
-          placeholder="Buscar por setor, pessoa ou ramal..."
-          value={ramalSearch}
-          onChange={(e) => setRamalSearch(e.target.value)}
-          className="ramais-busca-input"
-        />
+      <div className="panel pagina-filtros">
+        <label className="campo-busca">
+          <span className="sr-only">Buscar ramal</span>
+          <input
+            type="search"
+            placeholder="Buscar por setor, pessoa, ramal ou e-mail..."
+            value={ramalSearch}
+            onChange={(e) => setRamalSearch(e.target.value)}
+            className="campo"
+          />
+        </label>
       </div>
 
       {ramaisLoading ? (
@@ -50,19 +57,32 @@ export function Ramais({ onBack }: RamaisProps) {
       ) : filteredRamais.length === 0 ? (
         <MensagemEstado mensagem="Nenhum ramal encontrado." />
       ) : (
-        <div className="cards-grid">
-          {filteredRamais.map((ramal, index) => (
-            <div key={index} className="ramal-card">
-              <h3 className="ramal-setor">{ramal.setor}</h3>
+        <>
+          <p className="eyebrow pagina-contador">
+            {filteredRamais.length} ramal(is) encontrado(s)
+          </p>
 
-              <p className="ramal-numero">Ramal: {ramal.ramal}</p>
+          <div className="cards-grid">
+            {filteredRamais.map((ramal, index) => (
+              <div key={index} className="ramal-card">
+                <h3 className="ramal-setor">{ramal.setor}</h3>
 
-              <p className="ramal-equipe">Equipe: {ramal.equipe}</p>
+                <p className="ramal-numero">
+                  <span className="eyebrow">Ramal</span>
+                  <strong>{ramal.ramal || '—'}</strong>
+                </p>
 
-              <p className="ramal-email">{ramal.email}</p>
-            </div>
-          ))}
-        </div>
+                {ramal.equipe && <p className="ramal-equipe">{ramal.equipe}</p>}
+
+                {ramal.email && (
+                  <a className="ramal-email" href={`mailto:${ramal.email}`}>
+                    {ramal.email}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </main>
   );

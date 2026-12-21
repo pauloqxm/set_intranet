@@ -64,43 +64,41 @@ export function Aniversariantes({
     .sort(compararPorData);
 
   return (
-    <main className="pagina">
-      <CabecalhoPagina titulo="🎉 Todos os Aniversariantes" onBack={onBack} />
+    <main className="wrap">
+      <CabecalhoPagina
+        titulo="Aniversariantes"
+        subtitulo="Todos os aniversariantes da Secretaria, mês a mês."
+        onBack={onBack}
+      />
 
-      {/* BARRA DE BUSCA E FILTRO */}
-      <div className="aniversariante-search-panel">
+      <div className="panel pagina-filtros">
+        <label className="campo-busca">
+          <span className="sr-only">Buscar aniversariante</span>
+          <input
+            type="text"
+            placeholder="Buscar aniversariante..."
+            value={aniversarianteSearch}
+            onChange={(e) => setAniversarianteSearch(e.target.value)}
+            className="campo aniversariante-search-input"
+          />
 
-        <div className="aniversariante-search-wrapper">
-          <div className="aniversariante-search-campo">
-            <span className="aniversariante-search-icon">
-              🔍
-            </span>
-
-            <input
-              type="text"
-              placeholder="Buscar aniversariante..."
-              value={aniversarianteSearch}
-              onChange={(e) => setAniversarianteSearch(e.target.value)}
-              className="aniversariante-search-input"
-            />
-
-            {aniversarianteSearch && (
-              <button
-                type="button"
-                onClick={() => setAniversarianteSearch('')}
-                aria-label="Limpar busca"
-                className="aniversariante-limpar-busca"
-              >
-                ×
-              </button>
-            )}
-          </div>
-        </div>
+          {aniversarianteSearch && (
+            <button
+              type="button"
+              onClick={() => setAniversarianteSearch('')}
+              aria-label="Limpar busca"
+              className="aniversariante-limpar-busca"
+            >
+              ×
+            </button>
+          )}
+        </label>
 
         <select
           value={aniversarianteMesFiltro}
           onChange={(e) => setAniversarianteMesFiltro(e.target.value)}
-          className="aniversariante-mes-select"
+          aria-label="Filtrar por mês"
+          className="campo aniversariante-mes-select"
         >
           <option value="TODOS">Todos os meses</option>
 
@@ -151,10 +149,10 @@ export function Aniversariantes({
                   </h3>
 
                   <p className="aniversariante-data">
-                    🎂 {formatarDiaMes(person)}
+                    {formatarDiaMes(person)}
 
                     {isHoje && (
-                      <span className="selo-hoje">🎂 HOJE</span>
+                      <span className="selo-hoje">Hoje</span>
                     )}
                   </p>
                 </div>

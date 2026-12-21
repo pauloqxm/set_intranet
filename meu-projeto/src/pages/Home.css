@@ -1,171 +1,13 @@
 /* ============================================================
-   ESTRUTURA DA HOME
+   DESTAQUES (carrossel e aniversariantes)
    ============================================================ */
 
-.home-main {
-  position: relative;
-  z-index: 1;
-}
-
-.home-topo {
-  width: 100%;
-}
-
-.home-topo-secao {
-  max-width: 1200px;
-  margin: 20px auto 0 auto;
-  padding: 0 20px;
-}
-
-.home-grid-container {
+.home-destaques {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  margin-top: 16px;
   align-items: stretch;
-}
-
-.home-coluna-esquerda {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.home-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-bottom: 4px solid #ffb700;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
-
-/* ============================================================
-   ANIVERSARIANTES DO MÊS
-   ============================================================ */
-
-.home-card-foto {
-  padding: 8px;
-  height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  position: relative;
-}
-
-.home-foto-aniversariante {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 4px;
-  transition: opacity 0.3s ease-in-out;
-}
-
-.home-card-aniversariantes {
-  padding: 15px;
-  height: 240px;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-.home-card-cabecalho {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.home-card-titulo {
-  margin: 0;
-  font-size: 0.875em;
-  color: #ff6600;
-  font-weight: bold;
-}
-
-.home-ver-todos {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #008837;
-  font-size: 0.6875em;
-  font-weight: bold;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.home-lista-aniversariantes {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-right: 4px;
-  flex: 1;
-}
-
-.birthday-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px;
-  border-radius: 4px;
-  background-color: #f8fafc;
-  border-left: 3px solid #ff3300;
-  box-shadow: none;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-
-.birthday-item.selecionado {
-  background-color: #fff3e0;
-  border-left: 4px solid #ff6600;
-  box-shadow: 0 2px 4px rgba(255, 102, 0, 0.15);
-}
-
-.birthday-item:hover {
-  background-color: #f1f5f9 !important;
-  transform: translateX(4px);
-}
-
-.birthday-nome {
-  font-size: 0.75em;
-  font-weight: bold;
-  color: #333;
-}
-
-.birthday-item.selecionado .birthday-nome {
-  color: #ff6600;
-}
-
-.birthday-data {
-  background-color: #fff3e0;
-  color: #adab06;
-  font-weight: bold;
-  font-size: 0.6875em;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.birthday-item.selecionado .birthday-data {
-  background-color: #ff6600;
-  color: #ffffff;
-}
-
-.birthday-direita {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-/* Aniversariante do dia */
-.birthday-item.hoje {
-  border-left: 4px solid #ffb700;
-  background-color: #fffbeb;
-}
-
-.birthday-item.hoje.selecionado {
-  border-left-color: #ff6600;
-  background-color: #fff3e0;
 }
 
 /* ============================================================
@@ -173,191 +15,82 @@
    ============================================================ */
 
 .slider-container {
-  background-color: #ffffff;
-  border-bottom: 4px solid #ffb700;
-  border-radius: 25px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  height: 480px;
   position: relative;
+  min-height: 460px;
+  overflow: hidden;
+  display: flex;
 }
 
 .slider-imagem {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  border-radius: 20px;
+  object-fit: cover;
   opacity: 1;
   transition: opacity 0.3s ease-in-out;
 }
 
-.slider-imagem.fade {
-  opacity: 0;
-}
-
+.slider-imagem.fade { opacity: 0; }
 
 .slider-btn {
   position: absolute;
   top: 50%;
+  z-index: 2;
   transform: translateY(-50%);
-  background-color: rgba(0, 0, 0, 0.4);
-  color: white;
-  border: none;
   width: 40px;
   height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  transition: background-color 0.2s ease;
-  z-index: 10;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .slider-btn:hover {
-  background-color: rgba(255, 102, 0, 0.8);
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--white);
 }
 
-.slider-btn-anterior {
-  left: 15px;
+.slider-btn-anterior { left: 14px; }
+
+.slider-btn-proximo { right: 14px; }
+
+.slider-pontos {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
 }
 
-.slider-btn-proximo {
-  right: 15px;
-}
-
-@media (max-width: 992px) {
-  .home-grid-container {
-    grid-template-columns: 1fr;
-  }
-
-  .slider-container {
-    height: 300px;
-  }
-
-  .slider-container img {
-    object-fit: cover;
-  }
-}
-
-@media (max-width: 480px) {
-  .slider-container {
-    height: 220px;
-  }
-}
-
-/* ============================================================
-   SISTEMAS DE USO DIÁRIO
-   ============================================================ */
-
-.home-sistemas {
-  width: 100%;
-  background-color: #ececec;
-  padding: 0px 15px 40px 15px;
-  margin-top: 30px;
-  border-bottom: 4px solid #008837;
-  position: relative;
-  z-index: 1;
-}
-
-.home-sistemas-secao {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-  border-top: 1px solid #8f8f8f;
-}
-
-.home-sistemas-titulo {
-  font-size: 0.875em;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-  color: #000;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  text-transform: uppercase;
-}
-
-.sistemas-diarios-lista {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  list-style: none;
+.slider-ponto {
+  width: 8px;
+  height: 8px;
   padding: 0;
-  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: width 0.2s, background-color 0.2s;
 }
 
-.sistemas-diarios-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.sistema-diario-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-  width: 100%;
-  color: inherit;
-}
-
-.sistema-diario-card {
-  width: 100%;
-  height: 85px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  transition: background-color 0.25s ease,
-              border-color 0.25s ease;
-}
-
-.sistema-diario-icon {
-  width: 38px;
-  height: 38px;
-  object-fit: contain;
-  margin-bottom: 6px;
-  transition: filter 0.25s ease;
-}
-
-.sistema-diario-title {
-  font-size: 0.6875em;
-  font-weight: bold;
-  text-align: center;
-  white-space: pre-line;
-  color: #008837;
-  transition: color 0.25s ease;
-}
-
-.sistema-diario-link:hover .sistema-diario-card {
-  background-color: #008837;
-  border-color: #008837;
-}
-
-.sistema-diario-link:hover .sistema-diario-icon {
-  filter: brightness(0) invert(1);
-}
-
-.sistema-diario-link:hover .sistema-diario-title {
-  color: #ffffff;
-}
-
-/* Sem o contorno preto padrão do navegador; quem navega pelo teclado (Tab)
-   vê um destaque verde no card focado. */
-.sistema-diario-link:focus {
-  outline: none;
-}
-
-.sistema-diario-link:focus-visible .sistema-diario-card {
-  border-color: #008837;
-  box-shadow: 0 0 0 2px rgba(0, 136, 55, 0.35);
+.slider-ponto.is-on {
+  width: 22px;
+  background: var(--white);
 }
 
 /* ============================================================
@@ -365,47 +98,221 @@
    ============================================================ */
 
 .banner-padrao {
-  width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #006629 0%, #008837 60%, #00a859 100%);
-  color: #ffffff;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  padding: 20px;
-  box-sizing: border-box;
+  gap: 16px;
+  padding: 24px;
   text-align: center;
+  color: var(--white);
+  background:
+    linear-gradient(120deg, rgba(241, 90, 36, 0.16), transparent 42%),
+    linear-gradient(90deg, #0f6a8f 0%, #0d7a72 52%, #2f9a3d 100%);
 }
 
 .banner-padrao-logo {
-  width: 120px;
+  width: 110px;
   height: auto;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
 }
 
 .banner-padrao-titulo {
-  margin: 0;
-  font-size: 1.75em;
-  font-weight: bold;
-  letter-spacing: 0.5px;
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 .banner-padrao-linha {
-  width: 80px;
-  height: 4px;
-  border-radius: 2px;
-  background-color: #ff6600;
+  width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--green) 0 47%, var(--blue) 47% 78%, var(--orange) 78%);
 }
 
-@media (max-width: 480px) {
-  .banner-padrao-logo {
-    width: 70px;
-  }
+/* ============================================================
+   ANIVERSARIANTES DO MÊS
+   ============================================================ */
 
-  .banner-padrao-titulo {
-    font-size: 1.1em;
-  }
+.home-aniversariantes {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  min-height: 460px;
+  max-height: 560px;
+}
+
+.home-foto-moldura {
+  height: 190px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--bg);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.home-foto-aniversariante {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-lista-aniversariantes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-right: 2px;
+}
+
+.birthday-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.birthday-item:hover { background: var(--bg); }
+
+.birthday-item.selecionado {
+  background: var(--green-soft);
+  border-left-color: var(--green);
+}
+
+.birthday-item.hoje { border-left-color: var(--orange); }
+
+.birthday-item.hoje.selecionado { background: var(--orange-soft); }
+
+.birthday-nome {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.birthday-item.selecionado .birthday-nome { font-weight: 700; }
+
+.birthday-direita {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.birthday-data {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.birthday-item.selecionado .birthday-data { color: var(--green-dark); }
+
+/* ============================================================
+   SISTEMAS DE USO DIÁRIO
+   ============================================================ */
+
+.home-sistemas { margin-top: 28px; }
+
+.home-secao-cabecalho { margin-bottom: 12px; }
+
+.home-secao-titulo {
+  margin-top: 2px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sistemas-diarios-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sistema-diario-card {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.sistema-diario-card:hover,
+.sistema-diario-card:focus-visible {
+  border-color: var(--orange);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  outline: none;
+}
+
+.sistema-diario-icone {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--green-soft);
+}
+
+.sistema-diario-icone img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.sistema-diario-title {
+  flex: 1;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
+.sistema-diario-abrir {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  transition: color 0.15s;
+}
+
+.sistema-diario-card:hover .sistema-diario-abrir { color: var(--orange); }
+
+@media (max-width: 980px) {
+  .home-destaques { grid-template-columns: 1fr; }
+  .slider-container { min-height: 320px; }
+  .home-aniversariantes { min-height: 0; max-height: none; }
+  .home-lista-aniversariantes { max-height: 280px; }
+}
+
+@media (max-width: 560px) {
+  .slider-container { min-height: 220px; }
+  .slider-btn { width: 34px; height: 34px; font-size: 1.3rem; }
+  .sistemas-diarios-lista { grid-template-columns: 1fr; }
 }

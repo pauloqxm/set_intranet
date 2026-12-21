@@ -1,12 +1,6 @@
-body {
-  margin: 0;
-  padding: 0;
-}
-
-.app {
-  background-color: #ffffff;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #333;
-  position: relative;
-}
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource/montserrat/800.css';
+@import './styles/theme.css';
