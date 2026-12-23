@@ -49,6 +49,7 @@ export function Ramais({ onBack }: RamaisProps) {
   return (
     <main className="wrap">
       <CabecalhoPagina
+        icone="ramais.png"
         titulo="Lista de ramais"
         subtitulo="Telefones, equipes e e-mails dos setores da Secretaria."
         onBack={onBack}

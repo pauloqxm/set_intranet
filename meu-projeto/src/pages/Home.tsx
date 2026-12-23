@@ -19,6 +19,7 @@ import {
   iconeAcessoRapido,
   iconeAcessoRapidoAlternativo
 } from '../utils/iconesAcessoRapido';
+import { TituloBloco } from '../components/TituloBloco';
 import { tituloExibicao } from '../utils/formato';
 import { partesDataNoFuso } from '../utils/fuso';
 import type { Aniversariante, AvisoSet, Banner, Noticia, SistemaDiario } from '../types';
@@ -273,10 +274,13 @@ export function Home({
 
       <section className="home-sistemas" aria-labelledby="titulo-acesso-rapido">
         <div className="home-secao-cabecalho">
-          <div>
-            <p className="eyebrow">Sistemas do dia a dia</p>
-            <h2 id="titulo-acesso-rapido" className="home-secao-titulo">Acesso rápido</h2>
-          </div>
+          <TituloBloco
+            icone="sistemas.png"
+            eyebrow="Sistemas do dia a dia"
+            titulo="Acesso rápido"
+            tituloId="titulo-acesso-rapido"
+            tituloClassName="home-secao-titulo"
+          />
         </div>
 
         {sistemasDiariosLoading ? (
@@ -371,10 +375,12 @@ export function Home({
 
         <aside className="panel home-aniversariantes">
           <div className="panel-head">
-            <div>
-              <p className="eyebrow">Este mês</p>
-              <h2 className="panel-title">Aniversariantes</h2>
-            </div>
+            <TituloBloco
+              icone="aniversarios.png"
+              eyebrow="Este mês"
+              titulo="Aniversariantes"
+              tituloClassName="panel-title"
+            />
 
             <Link to={ROTAS.aniversariantes} className="linkish">
               Ver todos
@@ -444,10 +450,13 @@ export function Home({
       {!avisosLoading && !avisosError && avisosAtivos.length > 0 && (
         <section className="home-avisos" aria-labelledby="titulo-avisos">
           <div className="home-secao-cabecalho">
-            <div>
-              <p className="eyebrow">Comunicados internos</p>
-              <h2 id="titulo-avisos" className="home-secao-titulo">Avisos da SET</h2>
-            </div>
+            <TituloBloco
+              icone="avisos.png"
+              eyebrow="Comunicados internos"
+              titulo="Avisos da SET"
+              tituloId="titulo-avisos"
+              tituloClassName="home-secao-titulo"
+            />
           </div>
 
           <ul className="avisos-lista">
@@ -483,10 +492,12 @@ export function Home({
 
       <section className="home-noticias">
         <div className="home-secao-cabecalho">
-          <div>
-            <p className="eyebrow">Governo do Estado do Ceará</p>
-            <h2 className="home-secao-titulo">Notícias</h2>
-          </div>
+          <TituloBloco
+            icone="noticias.png"
+            eyebrow="Governo do Estado do Ceará"
+            titulo="Notícias"
+            tituloClassName="home-secao-titulo"
+          />
 
           <a
             href="https://www.ce.gov.br/"

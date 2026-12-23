@@ -84,6 +84,7 @@ export function Aniversariantes({
   return (
     <main className="wrap">
       <CabecalhoPagina
+        icone="aniversarios.png"
         titulo="Aniversariantes"
         subtitulo="Todos os aniversariantes da Secretaria, mês a mês."
         onBack={onBack}

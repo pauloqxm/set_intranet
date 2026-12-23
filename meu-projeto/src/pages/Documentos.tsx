@@ -59,6 +59,7 @@ export function Documentos({ onBack }: DocumentosProps) {
   return (
     <main className="wrap">
       <CabecalhoPagina
+        icone="documentos.png"
         titulo="Documentos e arquivos"
         subtitulo="Publicações, informativos e materiais de gestão da Secretaria."
         onBack={onBack}
