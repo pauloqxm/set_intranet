@@ -19,6 +19,7 @@ const BORDA_POR_ICONE: Record<string, string> = {
   'aniversarios.png': 'is-verde',
   'ramais.png': 'is-verde',
   'documentos.png': 'is-laranja',
+  'participacao.svg': 'is-azul',
 };
 
 export function TituloBloco({

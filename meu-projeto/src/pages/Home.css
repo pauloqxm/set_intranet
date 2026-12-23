@@ -251,7 +251,10 @@
 
 .home-noticias,
 .home-avisos,
-.home-sistemas { margin-top: 20px; }
+.home-sistemas,
+.home-participacao { margin-top: 20px; }
+
+.home-ceara-digital { margin-top: 12px; }
 
 .home-sistemas { margin-top: 16px; }
 
@@ -522,6 +525,193 @@
 
 .sistema-diario-card:hover .sistema-diario-abrir { color: var(--orange); }
 
+/* ============================================================
+   PARTICIPAÇÃO E TRANSPARÊNCIA
+   ============================================================ */
+
+.pt-carrossel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-faixa {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px 2px 10px;
+}
+
+.pt-faixa::-webkit-scrollbar { display: none; }
+
+.pt-card {
+  flex: 0 0 calc((100% - 48px) / 5);
+  min-width: 148px;
+  scroll-snap-align: start;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.pt-card:hover,
+.pt-card:focus-visible {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  outline: none;
+}
+
+.pt-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 245 / 189;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.pt-nav {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.pt-nav:hover,
+.pt-nav:focus-visible {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+  outline: none;
+}
+
+/* ============================================================
+   CEARÁ DIGITAL
+   ============================================================ */
+
+.cd-banner {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 240px;
+  padding: 12px 28px 12px 8px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--white) 0%, var(--teal-soft) 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.cd-aparelho {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cd-aparelho img {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.cd-conteudo {
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.cd-conteudo h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--green-text);
+}
+
+.cd-conteudo p {
+  margin-top: 8px;
+  max-width: 38rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cd-lojas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cd-loja {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 168px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: var(--white);
+  text-decoration: none;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.cd-loja:hover,
+.cd-loja:focus-visible {
+  background: #333;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.cd-loja img,
+.cd-loja svg {
+  flex: none;
+  width: 20px;
+  height: 24px;
+}
+
+.cd-loja span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.cd-loja small {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.cd-loja strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .pt-card { flex-basis: calc((100% - 36px) / 4); }
+}
+
 @media (max-width: 980px) {
   .home-destaques,
   .home-destaques.sem-carrossel { grid-template-columns: 1fr; }
@@ -529,6 +719,14 @@
   .home-aniversariantes { min-height: 0; max-height: none; }
   .home-lista-aniversariantes { max-height: 280px; }
   .noticias-grade { grid-template-columns: 1fr; }
+  .pt-card { flex-basis: calc((100% - 24px) / 3); }
+  .cd-banner {
+    grid-template-columns: 1fr;
+    padding: 8px 20px 20px;
+    text-align: center;
+  }
+  .cd-conteudo p { margin-left: auto; margin-right: auto; }
+  .cd-lojas { justify-content: center; }
 }
 
 @media (max-width: 560px) {
@@ -538,4 +736,7 @@
   .home-secao-cabecalho { flex-direction: column; align-items: flex-start; }
   .noticia-foto-pequena { width: 96px; }
   .noticia-destaque .noticia-foto { min-height: 180px; }
+  .pt-card { flex-basis: calc((100% - 12px) / 2); }
+  .pt-nav { width: 32px; height: 32px; }
+  .cd-loja { flex: 1 1 148px; justify-content: center; }
 }

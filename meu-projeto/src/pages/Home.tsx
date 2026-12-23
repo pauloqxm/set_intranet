@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BANNER_ESQUERDA_SUPERIOR, ROTAS } from '../constants';
 import { ATALHOS_EXTRAS } from '../config/acessoRapido';
+import { CARDS_PARTICIPACAO, CEARA_DIGITAL } from '../config/transparencia';
 import { MensagemErro } from '../components/MensagemErro';
 import { MensagemEstado } from '../components/MensagemEstado';
 import {
@@ -44,6 +45,15 @@ function dataPorExtenso(): string {
 
 function prefereMenosMovimento(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
+function IconeAppStore() {
+  return (
+    <svg width="18" height="22" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M16.7045 12.7632C16.7166 11.8433 16.9669 10.9414 17.4321 10.1413C17.8972 9.34117 18.5621 8.66894 19.3648 8.18712C18.8548 7.47607 18.1821 6.8909 17.4 6.47809C16.6178 6.06529 15.7479 5.83622 14.8592 5.80907C12.9635 5.6148 11.1258 6.91653 10.1598 6.91653C9.17506 6.91653 7.68776 5.82836 6.08616 5.86053C5.05021 5.8932 4.04059 6.18731 3.15568 6.7142C2.27077 7.24108 1.54075 7.98277 1.03674 8.867C-1.14648 12.5574 0.482005 17.981 2.57338 20.9641C3.61975 22.4248 4.84264 24.0565 6.44279 23.9986C8.00863 23.9352 8.59344 23.0238 10.4835 23.0238C12.3561 23.0238 12.9048 23.9986 14.5374 23.9618C16.2176 23.9352 17.2762 22.4946 18.2859 21.0201C19.0377 19.9793 19.6162 18.8289 20 17.6117C19.0238 17.2086 18.1908 16.5339 17.6048 15.6717C17.0187 14.8095 16.7056 13.798 16.7045 12.7632Z" />
+      <path d="M13.6201 3.84713C14.5362 2.77343 14.9875 1.39335 14.8782 0C13.4786 0.143519 12.1857 0.796596 11.2572 1.82911C10.8033 2.33351 10.4556 2.92033 10.234 3.55601C10.0125 4.19168 9.92146 4.86375 9.96613 5.5338C10.6662 5.54084 11.3588 5.3927 11.9917 5.10054C12.6246 4.80838 13.1814 4.37982 13.6201 3.84713Z" />
+    </svg>
+  );
 }
 
 type HomeProps = {
@@ -91,6 +101,7 @@ export function Home({
   const [isFade, setIsFade] = useState(false);
   const [carrosselPausado, setCarrosselPausado] = useState(() => prefereMenosMovimento());
   const [selectedPerson, setSelectedPerson] = useState<Aniversariante | null>(null);
+  const participacaoRef = useRef<HTMLDivElement>(null);
 
   const { dia: diaAtual, mes: mesAtual } = diaEMesAtuais();
   const mesSeguinte = mesAtual === 12 ? 1 : mesAtual + 1;
@@ -185,6 +196,17 @@ export function Home({
 
   const prevSlide = () => {
     changeSlide((slideAtual - 1 + totalBanners) % totalBanners);
+  };
+
+  const rolarParticipacao = (direcao: -1 | 1) => {
+    const faixa = participacaoRef.current;
+    if (!faixa) return;
+    const card = faixa.querySelector<HTMLElement>('a');
+    const passo = card ? card.getBoundingClientRect().width + 12 : 180;
+    faixa.scrollBy({
+      left: direcao * passo,
+      behavior: prefereMenosMovimento() ? 'auto' : 'smooth',
+    });
   };
 
   useEffect(() => {
@@ -572,6 +594,96 @@ export function Home({
             </ul>
           </div>
         )}
+      </section>
+
+      <div className="home-divisor" role="presentation" aria-hidden="true" />
+
+      <section className="home-participacao" aria-labelledby="titulo-participacao">
+        <div className="home-secao-cabecalho">
+          <TituloBloco
+            icone="participacao.svg"
+            eyebrow="Governo do Estado do Ceará"
+            titulo="Participação e Transparência"
+            tituloId="titulo-participacao"
+            tituloClassName="home-secao-titulo"
+          />
+        </div>
+
+        <div className="pt-carrossel">
+          <button
+            type="button"
+            className="pt-nav"
+            onClick={() => rolarParticipacao(-1)}
+            aria-label="Anterior"
+          >
+            ‹
+          </button>
+
+          <div className="pt-faixa" ref={participacaoRef}>
+            {CARDS_PARTICIPACAO.map((card) => (
+              <a
+                key={card.titulo}
+                className="pt-card"
+                href={card.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={card.titulo}
+              >
+                <img src={card.imagem} alt={card.titulo} />
+              </a>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="pt-nav"
+            onClick={() => rolarParticipacao(1)}
+            aria-label="Próximo"
+          >
+            ›
+          </button>
+        </div>
+      </section>
+
+      <section className="home-ceara-digital" aria-labelledby="titulo-ceara-digital">
+        <div className="cd-banner">
+          <div className="cd-aparelho" aria-hidden="true">
+            <img src={CEARA_DIGITAL.imagem} alt="" />
+          </div>
+
+          <div className="cd-conteudo">
+            <h2 id="titulo-ceara-digital">{CEARA_DIGITAL.titulo}</h2>
+            <p>{CEARA_DIGITAL.texto}</p>
+
+            <div className="cd-lojas">
+              <a
+                className="cd-loja"
+                href={CEARA_DIGITAL.googlePlay.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={CEARA_DIGITAL.googlePlay.icone} alt="" />
+                <span>
+                  <small>{CEARA_DIGITAL.googlePlay.rotulo}</small>
+                  <strong>{CEARA_DIGITAL.googlePlay.nome}</strong>
+                </span>
+              </a>
+
+              <a
+                className="cd-loja"
+                href={CEARA_DIGITAL.appStore.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IconeAppStore />
+                <span>
+                  <small>{CEARA_DIGITAL.appStore.rotulo}</small>
+                  <strong>{CEARA_DIGITAL.appStore.nome}</strong>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   );
